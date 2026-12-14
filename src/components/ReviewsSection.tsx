@@ -1,0 +1,432 @@
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCheck,
+  MessageSquareText,
+  Play,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import { clubData, type ReviewItem } from '../data/clubData';
+import { trackEvent } from '../lib/analytics';
+import { MaskReveal } from './motion/MaskReveal';
+import { SheenButton } from './motion/SheenButton';
+
+export interface ReviewsSectionProps {
+  onJoinClick?: () => void;
+}
+
+const MODAL_EASE = [0.22, 1, 0.36, 1] as const;
+
+const TEXT_TIMESTAMPS: Record<string, string> = {
+  'rev-1': '11:24',
+};
+
+export function ReviewsSection({ onJoinClick }: ReviewsSectionProps) {
+  const { reviewsSection, reviews } = clubData;
+  const prefersReducedMotion = useReducedMotion();
+
+  const carouselRef = useRef<HTMLDivElement | null>(null);
+  const [canScrollPrev, setCanScrollPrev] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(true);
+  const [activeVideoReview, setActiveVideoReview] = useState<ReviewItem | null>(
+    null,
+  );
+
+  const syncCarouselArrows = () => {
+    const el = carouselRef.current;
+    if (!el) return;
+    setCanScrollPrev(el.scrollLeft > 8);
+    setCanScrollNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 8);
+  };
+
+  useEffect(() => {
+    syncCarouselArrows();
+    window.addEventListener('resize', syncCarouselArrows);
+    return () => window.removeEventListener('resize', syncCarouselArrows);
+  }, []);
+
+  useEffect(() => {
+    if (!activeVideoReview) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setActiveVideoReview(null);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeVideoReview]);
+
+  const scrollCarousel = (direction: 'prev' | 'next') => {
+    const el = carouselRef.current;
+    if (!el) return;
+
+    const cardWidth = Math.min(380, el.clientWidth * 0.84);
+    el.scrollBy({
+      left: direction === 'next' ? cardWidth : -cardWidth,
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    });
+    trackEvent('reviews_carousel_nav', { direction });
+  };
+
+  const handleOpenVideoReview = (item: ReviewItem) => {
+    setActiveVideoReview(item);
+    trackEvent('review_video_open', { review_id: item.id });
+  };
+
+  const handleJoinFromModal = () => {
+    setActiveVideoReview(null);
+    trackEvent('review_video_join_click', {
+      review_id: activeVideoReview?.id,
+    });
+    onJoinClick?.();
+  };
+
+  return (
+    <section
+      id="reviews"
+      className="relative border-t border-[var(--border)] bg-milk py-18 sm:py-24 lg:py-30"
+    >
+      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+        <div className="flex flex-col justify-between gap-8 border-b border-[var(--border)] pb-8 lg:flex-row lg:items-end">
+          <div className="max-w-2xl">
+            <MaskReveal distance={14} duration={0.6}>
+              <p className="mb-3 font-body text-[11px] font-medium tracking-[0.2em] text-accent uppercase">
+                07 // {reviewsSection.eyebrow}
+              </p>
+            </MaskReveal>
+
+            <MaskReveal delay={0.08} distance={26} duration={0.8}>
+              <h2 className="font-display text-[clamp(2.2rem,4vw,3.75rem)] leading-[0.98] font-light tracking-[-0.015em] text-ink uppercase">
+                {reviewsSection.title}
+              </h2>
+            </MaskReveal>
+
+            <MaskReveal delay={0.14} distance={18} duration={0.7}>
+              <p className="mt-4 max-w-xl font-body text-sm leading-relaxed text-ink-muted sm:text-base">
+                {reviewsSection.subtitle}
+              </p>
+            </MaskReveal>
+          </div>
+
+          <div className="flex items-center justify-between gap-4 lg:justify-end">
+            <span className="font-body text-[11px] tracking-[0.16em] text-ink-muted uppercase">
+              Живые отзывы дополняются
+            </span>
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => scrollCarousel('prev')}
+                disabled={!canScrollPrev}
+                aria-label="Предыдущие отзывы"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-card text-ink transition-colors hover:border-ink/40 hover:bg-linen disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+              >
+                <ArrowLeft className="h-4 w-4" strokeWidth={1.6} />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollCarousel('next')}
+                disabled={!canScrollNext}
+                aria-label="Следующие отзывы"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-card text-ink transition-colors hover:border-ink/40 hover:bg-linen disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+              >
+                <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          ref={carouselRef}
+          onScroll={syncCarouselArrows}
+          className="no-scrollbar mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2"
+        >
+          {reviews.map((item) => {
+            if (item.type === 'text') {
+              const timeStamp = TEXT_TIMESTAMPS[item.id] ?? '11:24';
+
+              return (
+                <article
+                  key={item.id}
+                  className="flex w-[86%] shrink-0 snap-start flex-col justify-between rounded-2xl border border-[var(--border)] bg-card p-6 sm:w-[370px] sm:p-7"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-linen font-display text-lg text-ink">
+                          {item.author.slice(0, 1)}
+                        </div>
+                        <div>
+                          <p className="font-body text-sm font-semibold text-ink">
+                            {item.author}
+                          </p>
+                          <p className="font-body text-xs text-ink-muted">
+                            {item.role}, {item.city}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-milk px-2.5 py-1 font-body text-[10px] tracking-[0.14em] text-ink-muted uppercase">
+                        <MessageSquareText
+                          className="h-3 w-3 text-accent"
+                          strokeWidth={1.6}
+                          aria-hidden="true"
+                        />
+                        Чат клуба
+                      </span>
+                    </div>
+
+                    <div className="mt-5 rounded-xl border border-[var(--border)] bg-milk/70 p-4 sm:p-5">
+                      <p className="font-body text-sm leading-relaxed text-ink sm:text-[15px]">
+                        «{item.quote}»
+                      </p>
+                      <div className="mt-3 flex items-center justify-end gap-1.5 text-[11px] text-ink-muted">
+                        <span>{timeStamp}</span>
+                        <CheckCheck
+                          className="h-3.5 w-3.5 text-accent"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 flex items-center justify-between gap-3 pt-1">
+                    {item.resultNote ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-champagne/45 px-3 py-1 font-body text-[11px] font-medium text-ink">
+                        <Sparkles
+                          className="h-3 w-3 text-accent"
+                          strokeWidth={1.6}
+                          aria-hidden="true"
+                        />
+                        {item.resultNote}
+                      </span>
+                    ) : (
+                      <span />
+                    )}
+                    <span className="font-body text-[11px] text-ink-muted">
+                      Живые отзывы дополняются
+                    </span>
+                  </div>
+                </article>
+              );
+            }
+
+            if (item.type === 'transformation') {
+              return (
+                <article
+                  key={item.id}
+                  className="group flex w-[86%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-card sm:w-[370px]"
+                >
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-linen">
+                    {item.image && (
+                      <img
+                        src={item.image}
+                        alt={item.imageAlt ?? item.author}
+                        loading="lazy"
+                        className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                      />
+                    )}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#161413]/75 via-[#161413]/15 to-transparent"
+                    />
+                    {item.resultNote && (
+                      <span className="absolute bottom-3.5 left-4 rounded-full border border-white/25 bg-[#161413]/60 px-3 py-1 font-body text-[11px] font-medium text-[#FCFBF9] backdrop-blur-md">
+                        {item.resultNote}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-1 flex-col justify-between p-6">
+                    <p className="font-body text-sm leading-relaxed text-ink">
+                      «{item.quote}»
+                    </p>
+                    <div className="mt-5 border-t border-[var(--border)] pt-4">
+                      <p className="font-body text-sm font-semibold text-ink">
+                        {item.author}
+                      </p>
+                      <p className="font-body text-xs text-ink-muted">
+                        {item.role}, {item.city}
+                      </p>
+                    </div>
+                  </div>
+                </article>
+              );
+            }
+
+            return (
+              <article
+                key={item.id}
+                className="group relative flex w-[86%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[#161413] text-[#FCFBF9] sm:w-[340px]"
+              >
+                <button
+                  type="button"
+                  onClick={() => handleOpenVideoReview(item)}
+                  aria-label={`Открыть видеоотзыв участницы ${item.author}`}
+                  className="relative flex h-full min-h-[420px] w-full cursor-pointer flex-col justify-between text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                >
+                  {item.image && (
+                    <img
+                      src={item.image}
+                      alt={item.imageAlt ?? item.author}
+                      loading="lazy"
+                      className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                    />
+                  )}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#161413]/92 via-[#161413]/35 to-[#161413]/25"
+                  />
+
+                  <div className="relative z-10 flex items-center justify-between p-5">
+                    <span className="rounded-full border border-white/25 bg-[#161413]/55 px-3 py-1 font-body text-[10px] tracking-[0.16em] text-[#FCFBF9] uppercase backdrop-blur-md">
+                      Видеоотзыв
+                    </span>
+                    {item.videoDuration && (
+                      <span className="rounded-full border border-white/25 bg-[#161413]/55 px-2.5 py-1 font-body text-[11px] font-medium text-[#DFC7B2] backdrop-blur-md">
+                        {item.videoDuration}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="relative z-10 my-auto flex justify-center">
+                    <span className="flex h-15 w-15 items-center justify-center rounded-full border border-white/40 bg-[#FCFBF9]/92 text-[#161413] transition-transform duration-300 group-hover:scale-105">
+                      <Play
+                        className="ml-0.5 h-5 w-5 fill-[#161413]"
+                        strokeWidth={1.6}
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </div>
+
+                  <div className="relative z-10 p-5 sm:p-6">
+                    <p className="line-clamp-3 font-body text-sm leading-relaxed text-[#FCFBF9]/90">
+                      «{item.quote}»
+                    </p>
+                    <div className="mt-4 border-t border-white/15 pt-3">
+                      <p className="font-body text-sm font-semibold text-[#FCFBF9]">
+                        {item.author}
+                      </p>
+                      <p className="font-body text-xs text-[#DFC7B2]">
+                        {item.role}, {item.city}
+                      </p>
+                    </div>
+                  </div>
+                </button>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Модальное окно для видеоотзыва */}
+      <AnimatePresence>
+        {activeVideoReview && (
+          <motion.div
+            key="video-review-backdrop"
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.24 }}
+            onClick={() => setActiveVideoReview(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#161413]/72 p-4 backdrop-blur-sm sm:p-6"
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="video-review-title"
+              data-lenis-prevent
+              initial={
+                prefersReducedMotion
+                  ? { opacity: 1 }
+                  : { opacity: 0, y: 18, scale: 0.98 }
+              }
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={
+                prefersReducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 12, scale: 0.98 }
+              }
+              transition={{ duration: 0.3, ease: MODAL_EASE }}
+              onClick={(event) => event.stopPropagation()}
+              className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--border)] bg-card p-6 sm:p-8"
+            >
+              <button
+                type="button"
+                onClick={() => setActiveVideoReview(null)}
+                aria-label="Закрыть видеоотзыв"
+                className="absolute top-4 right-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-milk text-ink transition-colors hover:bg-linen focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+              >
+                <X className="h-4 w-4" strokeWidth={1.75} />
+              </button>
+
+              <p className="font-body text-[11px] font-medium tracking-[0.2em] text-accent uppercase">
+                Видеоотзыв участницы
+              </p>
+              <h3
+                id="video-review-title"
+                className="mt-2 font-display text-3xl leading-tight font-normal text-ink"
+              >
+                {activeVideoReview.author}
+              </h3>
+              <p className="mt-1 font-body text-xs text-ink-muted">
+                {activeVideoReview.role}, {activeVideoReview.city}
+                {activeVideoReview.videoDuration
+                  ? ` · ${activeVideoReview.videoDuration}`
+                  : ''}
+              </p>
+
+              {activeVideoReview.image && (
+                <div className="relative mt-5 aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-linen">
+                  <img
+                    src={activeVideoReview.image}
+                    alt={activeVideoReview.imageAlt ?? activeVideoReview.author}
+                    className="h-full w-full object-cover object-top"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-[#161413]/35"
+                  />
+                  <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FCFBF9]/95 text-[#161413]">
+                      <Play className="ml-0.5 h-4 w-4 fill-[#161413]" />
+                    </span>
+                    <span className="mt-3 rounded-full border border-white/25 bg-[#161413]/70 px-3.5 py-1 font-body text-xs text-[#FCFBF9] backdrop-blur-md">
+                      Скоро загрузим оригинальный видеофайл от Анны Воробей
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              <blockquote className="mt-5 border-l-2 border-accent pl-4 font-body text-sm leading-relaxed text-ink sm:text-base">
+                «{activeVideoReview.quote}»
+              </blockquote>
+
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <SheenButton
+                  variant="primary"
+                  size="md"
+                  onClick={handleJoinFromModal}
+                  className="w-full sm:w-auto"
+                >
+                  Вступить в клуб
+                </SheenButton>
+                <button
+                  type="button"
+                  onClick={() => setActiveVideoReview(null)}
+                  className="cursor-pointer py-2 font-body text-xs font-medium tracking-[0.14em] text-ink-muted uppercase transition-colors hover:text-ink"
+                >
+                  Закрыть окно
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
+  );
+}

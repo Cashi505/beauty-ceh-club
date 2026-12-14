@@ -1,13 +1,69 @@
+import { useCallback, useEffect, useState } from 'react';
+import { clubData } from './data/clubData';
+import { initAnalytics, trackEvent } from './lib/analytics';
+import { useLenis } from './lib/useLenis';
+import { Navbar } from './components/Navbar';
+import { HeroSection } from './components/HeroSection';
+import { DirectionsSection } from './components/DirectionsSection';
+import { PosterSection } from './components/PosterSection';
+import { LibrarySection } from './components/LibrarySection';
+import { CommunitySection } from './components/CommunitySection';
+import { FounderSection } from './components/FounderSection';
+import { ReviewsSection } from './components/ReviewsSection';
+import { PricingFaqSection } from './components/PricingFaqSection';
+import { Footer } from './components/Footer';
+import { MobileStickyCta } from './components/MobileStickyCta';
+import { JoinClubModal } from './components/JoinClubModal';
+
 export default function App() {
+  const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
+  const [selectedTariffId, setSelectedTariffId] = useState<string>('3m');
+
+  useLenis(isJoinModalOpen);
+
+  useEffect(() => {
+    initAnalytics(clubData.analytics);
+  }, []);
+
+  const openJoinModal = useCallback((tariffId = '3m') => {
+    setSelectedTariffId(tariffId);
+    setIsJoinModalOpen(true);
+    trackEvent('open_join_modal', { tariffId });
+  }, []);
+
+  const closeJoinModal = useCallback(() => {
+    setIsJoinModalOpen(false);
+  }, []);
+
   return (
-    <main className="min-h-screen bg-[var(--bg-milk)] text-[var(--ink)] flex flex-col items-center justify-center px-6 text-center">
-      <p className="font-body text-xs uppercase tracking-[0.26em] text-[var(--ink-muted)] mb-4">
-        Закрытый клуб Анны Воробей
-      </p>
-      <h1 className="font-display text-5xl md:text-7xl font-light tracking-tight mb-6">
-        BEAUTY ЦЕХ CLUB
-      </h1>
-      <span className="inline-block h-px w-16 bg-[var(--accent)]" aria-hidden="true" />
-    </main>
+    <div className="min-h-screen bg-milk text-ink">
+      <Navbar onJoinClick={() => openJoinModal('3m')} />
+
+      <main>
+        <HeroSection onJoinClick={() => openJoinModal('3m')} />
+        <DirectionsSection />
+        <PosterSection
+          onJoinClick={(tariffId) => openJoinModal(tariffId ?? '3m')}
+        />
+        <LibrarySection onJoinClick={() => openJoinModal('3m')} />
+        <CommunitySection />
+        <FounderSection />
+        <ReviewsSection onJoinClick={() => openJoinModal('3m')} />
+        <PricingFaqSection onJoinClick={(tariffId) => openJoinModal(tariffId)} />
+      </main>
+
+      <Footer onJoinClick={() => openJoinModal('3m')} />
+
+      <MobileStickyCta
+        onJoinClick={() => openJoinModal('3m')}
+        isModalOpen={isJoinModalOpen}
+      />
+
+      <JoinClubModal
+        isOpen={isJoinModalOpen}
+        initialTariffId={selectedTariffId}
+        onClose={closeJoinModal}
+      />
+    </div>
   );
 }
