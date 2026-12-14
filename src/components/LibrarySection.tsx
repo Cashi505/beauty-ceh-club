@@ -216,12 +216,12 @@ export function LibrarySection({
                 onClick={() => handleOpenLesson(lesson)}
                 className="group relative w-[82vw] max-w-[360px] shrink-0 snap-start overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-card)] text-left transition-colors duration-300 hover:border-[var(--ink)]/30 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:w-[330px] lg:w-[355px]"
               >
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--bg-linen)]">
+                <div className="relative aspect-[3/4] w-full overflow-hidden bg-[var(--bg-linen)]">
                   <ResponsiveImage
                     src={lesson.image}
                     alt={lesson.imageAlt}
                     sizes="(max-width: 639px) 82vw, 355px"
-                    className="h-full w-full object-cover object-[50%_18%] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                    className="h-full w-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
                   />
                   <div
                     aria-hidden="true"
@@ -292,9 +292,9 @@ export function LibrarySection({
               {beforeAfter.subtitle}
             </p>
 
-            {/* Десктопные кнопки техник */}
-            <div className="mt-6 hidden flex-wrap gap-2 lg:flex">
-              {beforeAfter.techniques.map((technique) => {
+            {/* Десктопные кнопки техник: 3 одинаковые по размеру строки без висячей кнопки */}
+            <div className="mt-6 hidden max-w-md grid-cols-1 gap-2.5 lg:grid">
+              {beforeAfter.techniques.map((technique, idx) => {
                 const isSelected = technique.id === activeTechnique?.id;
                 return (
                   <button
@@ -302,13 +302,20 @@ export function LibrarySection({
                     type="button"
                     onClick={() => handleTechniqueChipClick(technique)}
                     aria-pressed={isSelected}
-                    className={`rounded-sm border px-4 py-2.5 text-xs font-medium tracking-[0.04em] transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                    className={`flex min-h-[46px] w-full cursor-pointer items-center justify-between gap-3 rounded-sm border px-4 py-2.5 text-left text-xs font-medium tracking-[0.04em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
                       isSelected
                         ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--bg-card)]'
                         : 'border-[var(--ink)]/20 bg-[var(--bg-card)] text-[var(--ink)] hover:border-[var(--ink)]/45'
                     }`}
                   >
-                    {technique.label}
+                    <span>{technique.label}</span>
+                    <span
+                      className={`font-display text-base leading-none ${
+                        isSelected ? 'text-[#DFC7B2]' : 'text-[var(--accent)]'
+                      }`}
+                    >
+                      0{idx + 1}
+                    </span>
                   </button>
                 );
               })}
@@ -336,10 +343,10 @@ export function LibrarySection({
               className="mx-auto max-w-[540px] lg:ml-auto lg:mr-0"
             />
 
-            {/* Мобильная версия кнопок техник под фотографией */}
+            {/* Мобильная версия: 3 одинаковые по размеру кнопки под фотографией */}
             <div className="mx-auto mt-4 max-w-[540px] lg:hidden">
-              <div className="flex flex-wrap justify-center gap-2">
-                {beforeAfter.techniques.map((technique) => {
+              <div className="mx-auto grid max-w-md grid-cols-1 gap-2">
+                {beforeAfter.techniques.map((technique, idx) => {
                   const isSelected = technique.id === activeTechnique?.id;
                   return (
                     <button
@@ -347,13 +354,20 @@ export function LibrarySection({
                       type="button"
                       onClick={() => handleTechniqueChipClick(technique)}
                       aria-pressed={isSelected}
-                      className={`rounded-sm border px-3 py-2 text-xs font-medium tracking-[0.02em] transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                      className={`flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-3 rounded-sm border px-4 py-2 text-left text-xs font-medium tracking-[0.03em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
                         isSelected
                           ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--bg-card)]'
                           : 'border-[var(--ink)]/20 bg-[var(--bg-card)] text-[var(--ink)] hover:border-[var(--ink)]/45'
                       }`}
                     >
-                      {technique.label}
+                      <span>{technique.label}</span>
+                      <span
+                        className={`font-display text-base leading-none ${
+                          isSelected ? 'text-[#DFC7B2]' : 'text-[var(--accent)]'
+                        }`}
+                      >
+                        0{idx + 1}
+                      </span>
                     </button>
                   );
                 })}

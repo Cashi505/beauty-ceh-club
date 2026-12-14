@@ -1,4 +1,4 @@
-import { Award, Lock, MessageCircle, Sparkles, TrendingUp, type LucideIcon } from 'lucide-react';
+import { Award, MessageCircle, Sparkles, TrendingUp, type LucideIcon } from 'lucide-react';
 import { clubData } from '../data/clubData';
 import { ResponsiveImage } from './ResponsiveImage';
 import { MaskReveal } from './motion/MaskReveal';
@@ -13,9 +13,8 @@ const PILLAR_ICONS: Record<string, LucideIcon> = {
 
 export function CommunitySection() {
   const { community } = clubData;
-  const [imgPrimary, imgSecondary] = community.collageImages;
-  const optionalTelegramImage = community.telegramPreviewImage?.trim();
-  const optionalTeachingImage = community.teachingImage?.trim();
+  const [imgTopLeft, imgTopRight, imgBottomLeft, imgBottomRight] =
+    community.collageImages;
 
   return (
     <section
@@ -23,7 +22,7 @@ export function CommunitySection() {
       className="border-t border-[var(--border)] bg-[var(--bg-linen)] py-12 sm:py-18 lg:py-26"
     >
       <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-10 xl:px-12">
-        <div className="grid grid-cols-1 items-start gap-9 lg:grid-cols-12 lg:gap-12">
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Левая колонка: заголовок и 4 опоры комьюнити */}
           <div className="min-w-0 lg:col-span-6">
             <div className="text-center lg:text-left">
@@ -70,73 +69,73 @@ export function CommunitySection() {
             </div>
           </div>
 
-          {/* Правая колонка: процесс обучения + ритм закрытого клуба (и слоты под скрины Telegram от Анны) */}
+          {/* Правая колонка: асимметричный фотоколлаж из 4 кадров как в прежней версии */}
           <div className="lg:col-span-6">
-            <div className="grid grid-cols-12 gap-3.5 sm:gap-4">
-              {imgPrimary && (
-                <ParallaxFrame
-                  offset={18}
-                  scale={1.08}
-                  className="col-span-7 aspect-[4/5] rounded-xl border border-[var(--border)] bg-[var(--bg-card)]"
-                >
-                  <ResponsiveImage
-                    src={optionalTeachingImage || imgPrimary.src}
-                    alt={
-                      optionalTeachingImage
-                        ? community.teachingImageAlt ?? imgPrimary.alt
-                        : imgPrimary.alt
-                    }
-                    sizes="(max-width: 1023px) 54vw, 26vw"
-                    className="h-full w-full object-cover object-[50%_18%]"
-                  />
-                </ParallaxFrame>
-              )}
+            <div className="grid grid-cols-12 gap-4 sm:gap-5">
+              {/* Левый столбец коллажа */}
+              <div className="col-span-6 flex flex-col gap-4 sm:gap-5">
+                {imgTopLeft && (
+                  <ParallaxFrame
+                    offset={12}
+                    scale={1.15}
+                    className="aspect-[3/4] w-full border border-[var(--border)] bg-[var(--bg-card)]"
+                  >
+                    <ResponsiveImage
+                      src={imgTopLeft.src}
+                      alt={imgTopLeft.alt}
+                      sizes="(max-width: 1023px) 44vw, 22vw"
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </ParallaxFrame>
+                )}
 
-              {imgSecondary && (
-                <ParallaxFrame
-                  offset={24}
-                  scale={1.08}
-                  className="col-span-5 mt-5 aspect-[3/4] rounded-xl border border-[var(--border)] bg-[var(--bg-card)] sm:mt-8"
-                >
-                  <ResponsiveImage
-                    src={optionalTelegramImage || imgSecondary.src}
-                    alt={
-                      optionalTelegramImage
-                        ? community.telegramPreviewAlt ?? imgSecondary.alt
-                        : imgSecondary.alt
-                    }
-                    sizes="(max-width: 1023px) 38vw, 19vw"
-                    className="h-full w-full object-cover object-[50%_18%]"
-                  />
-                </ParallaxFrame>
-              )}
-            </div>
-
-            {/* Карточка устройства закрытого клуба */}
-            <div className="mt-4 rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-5 sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3.5">
-                <div className="flex items-center gap-2">
-                  <Lock className="h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={1.75} aria-hidden="true" />
-                  <h3 className="font-display text-xl leading-none font-normal text-[var(--ink)] sm:text-2xl">
-                    {community.insideCardTitle}
-                  </h3>
-                </div>
-                <span className="rounded-sm bg-linen px-2.5 py-1 font-body text-[10px] font-medium tracking-[0.1em] whitespace-nowrap text-ink-muted uppercase">
-                  Закрытый доступ
-                </span>
+                {imgBottomLeft && (
+                  <ParallaxFrame
+                    offset={8}
+                    scale={1.16}
+                    className="aspect-[4/3] w-full border border-[var(--border)] bg-[var(--bg-card)]"
+                  >
+                    <ResponsiveImage
+                      src={imgBottomLeft.src}
+                      alt={imgBottomLeft.alt}
+                      sizes="(max-width: 1023px) 44vw, 22vw"
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </ParallaxFrame>
+                )}
               </div>
 
-              <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                {community.insideRituals.map((ritual) => (
-                  <div key={ritual.id} className="border-l-2 border-accent/40 pl-3">
-                    <p className="font-body text-xs font-semibold tracking-[0.04em] text-ink uppercase">
-                      {ritual.period}
-                    </p>
-                    <p className="mt-1 font-body text-[13px] leading-snug text-ink-muted">
-                      {ritual.detail}
-                    </p>
-                  </div>
-                ))}
+              {/* Правый столбец коллажа со смещением по вертикали */}
+              <div className="col-span-6 mt-8 flex flex-col gap-4 sm:mt-12 sm:gap-5">
+                {imgTopRight && (
+                  <ParallaxFrame
+                    offset={8}
+                    scale={1.16}
+                    className="aspect-[4/3] w-full border border-[var(--border)] bg-[var(--bg-card)]"
+                  >
+                    <ResponsiveImage
+                      src={imgTopRight.src}
+                      alt={imgTopRight.alt}
+                      sizes="(max-width: 1023px) 44vw, 22vw"
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </ParallaxFrame>
+                )}
+
+                {imgBottomRight && (
+                  <ParallaxFrame
+                    offset={12}
+                    scale={1.15}
+                    className="aspect-[3/4] w-full border border-[var(--border)] bg-[var(--bg-card)]"
+                  >
+                    <ResponsiveImage
+                      src={imgBottomRight.src}
+                      alt={imgBottomRight.alt}
+                      sizes="(max-width: 1023px) 44vw, 22vw"
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </ParallaxFrame>
+                )}
               </div>
             </div>
           </div>

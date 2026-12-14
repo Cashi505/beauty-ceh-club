@@ -179,7 +179,7 @@ export function PosterSection({ onJoinClick }: PosterSectionProps) {
                           : 'border-[var(--border)] hover:-translate-y-0.5 hover:border-ink/25 hover:shadow-[0_12px_28px_rgba(22,20,19,0.07)]'
                       }`}
                     >
-                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-linen sm:aspect-[4/3] xl:aspect-[4/4.2]">
+                      <div className="relative aspect-[3/4] w-full overflow-hidden bg-linen">
                         <ResponsiveImage
                           src={eventItem.image}
                           alt={eventItem.imageAlt}

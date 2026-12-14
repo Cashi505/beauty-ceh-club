@@ -58,7 +58,7 @@ export function DirectionsSection({ onDirectionSelect }: DirectionsSectionProps)
                 type="button"
                 onClick={() => handleCardToggle(item)}
                 aria-expanded={isActive}
-                className="group relative aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-xl border border-[var(--border)] bg-linen text-left transition-colors duration-300 hover:border-ink/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] md:aspect-[3/4] xl:min-h-[360px]"
+                className="group relative aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-xl border border-[var(--border)] bg-linen text-left transition-colors duration-300 hover:border-ink/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] md:aspect-[2/3] xl:min-h-[390px]"
               >
                 <ParallaxFrame
                   className="h-full w-full"

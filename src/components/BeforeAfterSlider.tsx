@@ -236,7 +236,7 @@ export function BeforeAfterSlider({
         onPointerMove={handlePointerMove}
         onPointerUp={stopDragging}
         onPointerCancel={stopDragging}
-        className="group relative aspect-[4/4.6] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-linen)] select-none touch-pan-y cursor-ew-resize sm:aspect-[4/5]"
+        className="group relative aspect-[4/5] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-linen)] select-none touch-pan-y cursor-ew-resize"
       >
         {/* Базовый слой: ПОСЛЕ */}
         <ResponsiveImage

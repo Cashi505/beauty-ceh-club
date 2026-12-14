@@ -306,7 +306,7 @@ export function ReviewsSection({
                   key={item.id}
                   className="group flex w-[84vw] max-w-[360px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-card sm:w-[355px]"
                 >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-linen">
+                  <div className="relative aspect-[4/4.3] w-full overflow-hidden bg-linen">
                     {item.image && (
                       <ResponsiveImage
                         src={item.image}
@@ -365,7 +365,7 @@ export function ReviewsSection({
                       ? `Открыть видеоотзыв участницы ${item.author}`
                       : `Открыть отзыв участницы ${item.author}`
                   }
-                  className="relative flex h-full min-h-[340px] w-full cursor-pointer flex-col justify-between text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:min-h-[370px]"
+                  className="relative flex h-full min-h-[420px] w-full cursor-pointer flex-col justify-between text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                 >
                   {item.image && (
                     <ResponsiveImage

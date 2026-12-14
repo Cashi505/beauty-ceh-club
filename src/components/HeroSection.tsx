@@ -91,8 +91,8 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
     >
       {/* Основная журнальная сетка первого экрана */}
       <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 items-center px-4 pt-4 pb-6 sm:px-8 sm:pt-6 sm:pb-8 lg:px-10 lg:py-6 xl:px-12">
-        <div className="grid w-full grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8 xl:gap-10">
-          {/* Левая колонка: заголовок, ценность, 4 ключевых преимущества и CTA */}
+        <div className="grid w-full grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-8 xl:gap-10">
+          {/* Левая колонка: заголовок, подзаголовок, кнопки CTA и лёгкая журнальная полоса цифр снизу */}
           <div className="order-1 text-center lg:col-span-7 lg:text-left xl:col-span-6">
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
@@ -114,7 +114,7 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.75, ease: EDITORIAL_EASE }}
-                className="font-display text-[clamp(2.35rem,5.2vw,5.4rem)] leading-[0.92] font-light tracking-[-0.02em] text-ink uppercase"
+                className="font-display text-[clamp(2.45rem,5.4vw,5.6rem)] leading-[0.92] font-light tracking-[-0.02em] text-ink uppercase"
               >
                 BEAUTY ЦЕХ
                 <span className="block font-normal italic tracking-[0.01em] text-accent">
@@ -127,40 +127,16 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
               initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: 0.1, ease: EDITORIAL_EASE }}
-              className="mx-auto mt-3 max-w-lg font-body text-sm leading-relaxed text-ink-muted sm:mt-4 sm:text-base lg:mx-0 lg:text-[17px]"
+              className="mx-auto mt-3.5 max-w-lg font-body text-sm leading-relaxed text-ink-muted sm:mt-4 sm:text-base lg:mx-0 lg:text-[17px]"
             >
               {clubData.brand.subtitle}
             </motion.p>
 
-            {/* 4 ключевых преимущества и стоимость — видны на первом экране на всех устройствах */}
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.16, ease: EDITORIAL_EASE }}
-              className="mx-auto mt-4 grid max-w-lg grid-cols-2 border-y border-[var(--border)] bg-card/55 text-left sm:mt-5 lg:mx-0 lg:max-w-xl"
-            >
-              {clubData.brand.heroHighlights.map((item, idx) => (
-                <div
-                  key={item.id}
-                  className={`px-3 py-2.5 sm:px-4 sm:py-3 ${
-                    idx % 2 === 1 ? 'border-l border-[var(--border)]' : ''
-                  } ${idx >= 2 ? 'border-t border-[var(--border)]' : ''}`}
-                >
-                  <p className="font-display text-lg leading-tight font-normal text-ink sm:text-xl">
-                    {item.value}
-                  </p>
-                  <p className="mt-0.5 font-body text-[11px] leading-snug text-ink-muted">
-                    {item.label}
-                  </p>
-                </div>
-              ))}
-            </motion.div>
-
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.22, ease: EDITORIAL_EASE }}
-              className="mt-5 flex flex-col items-center gap-3.5 sm:mt-6 sm:flex-row sm:justify-center sm:gap-5 lg:justify-start lg:gap-6"
+              transition={{ duration: 0.65, delay: 0.18, ease: EDITORIAL_EASE }}
+              className="mt-5 flex flex-col items-center gap-3.5 sm:mt-6 sm:flex-row sm:justify-center sm:gap-5 lg:justify-start lg:gap-7"
             >
               <SheenButton
                 variant="primary"
@@ -180,11 +156,39 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
                 <ArrowDownRight className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
               </a>
             </motion.div>
+
+            {/* Редакционная линейка преимуществ и цены под кнопками — как на эталоне */}
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.26, ease: EDITORIAL_EASE }}
+              className="mx-auto mt-6 grid max-w-lg grid-cols-2 gap-y-4 border-t border-[var(--border)] pt-4 text-left sm:mt-7 sm:flex sm:max-w-[540px] sm:items-start sm:justify-between sm:gap-4 sm:pt-5 lg:mx-0"
+            >
+              {clubData.brand.heroHighlights.map((item, idx) => (
+                <div
+                  key={item.id}
+                  className={`${
+                    idx % 2 === 1 ? 'border-l border-[var(--border)] pl-3.5' : 'pr-3'
+                  } ${
+                    idx > 0
+                      ? 'sm:border-l sm:border-[var(--border)] sm:pl-4'
+                      : 'sm:pl-0'
+                  } sm:pr-0`}
+                >
+                  <p className="font-display text-[19px] leading-tight font-normal whitespace-nowrap text-ink sm:text-[18px] xl:text-[20px]">
+                    {item.value}
+                  </p>
+                  <p className="mt-1 font-body text-[10px] leading-snug tracking-[0.04em] whitespace-nowrap text-ink-muted uppercase sm:text-[10.5px]">
+                    {item.label}
+                  </p>
+                </div>
+              ))}
+            </motion.div>
           </div>
 
-          {/* Правая колонка: главный портрет (без перекрытия левой колонки на 1024px) */}
+          {/* Правая колонка: главный портрет в естественной портретной пропорции 3:4 без обрезания */}
           <div className="relative order-2 flex justify-center lg:col-span-5 lg:justify-end xl:col-span-6">
-            <div className="relative w-full max-w-[340px] sm:max-w-[400px] lg:max-w-[410px] xl:max-w-[490px]">
+            <div className="relative w-full max-w-[360px] sm:max-w-[420px] lg:max-w-[430px] xl:max-w-[490px]">
               <motion.div style={{ y: prefersReducedMotion ? 0 : mainPortraitY }}>
                 <motion.div
                   style={{
@@ -200,13 +204,13 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
                     }
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.85, ease: EDITORIAL_EASE }}
-                    className="relative h-[38vh] min-h-[260px] max-h-[380px] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-linen sm:h-[44vh] sm:max-h-[460px] lg:h-[clamp(410px,58vh,580px)] lg:max-h-none"
+                    className="relative aspect-[3/4] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-linen"
                   >
                     <ResponsiveImage
                       src={clubData.brand.heroImage}
                       alt={clubData.brand.heroImageAlt}
                       priority
-                      sizes="(max-width: 639px) 92vw, (max-width: 1023px) 400px, 490px"
+                      sizes="(max-width: 639px) 92vw, (max-width: 1023px) 420px, 490px"
                       className="h-full w-full object-cover object-top"
                     />
                     <div
@@ -217,10 +221,10 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
                 </motion.div>
               </motion.div>
 
-              {/* Вторая карточка показывается только с xl (1280px+), где гарантированно не касается текста */}
+              {/* Вторая карточка с xl (1280px+), без наезда на текст и цифры */}
               <motion.div
                 style={{ y: prefersReducedMotion ? 0 : floatingCardY }}
-                className="pointer-events-none absolute z-20 hidden xl:block xl:-bottom-4 xl:-left-12 xl:w-[154px] 2xl:-left-16 2xl:w-[168px]"
+                className="pointer-events-none absolute z-20 hidden xl:block xl:-bottom-4 xl:-left-6 xl:w-[144px] 2xl:-left-10 2xl:w-[158px]"
               >
                 <motion.div
                   style={{
@@ -250,7 +254,6 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
                 </motion.div>
               </motion.div>
 
-              {/* Подпись для экранов меньше xl */}
               <p className="mt-2.5 text-center font-body text-xs tracking-[0.04em] text-ink-muted lg:text-right xl:hidden">
                 {clubData.brand.heroFloatingCaption}
               </p>

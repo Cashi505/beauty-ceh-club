@@ -38,8 +38,8 @@ export function Footer({ onJoinClick }: FooterProps) {
     <footer className="relative overflow-hidden border-t border-white/10 bg-[#161413] pt-14 pb-20 text-[#FCFBF9] sm:pt-20 sm:pb-12 lg:pb-12">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-10 xl:px-12">
         {/* Финальный редакционный призыв */}
-        <div className="grid grid-cols-1 items-end gap-7 border-b border-white/12 pb-10 text-center lg:grid-cols-12 lg:pb-14 lg:text-left">
-          <div className="lg:col-span-8">
+        <div className="flex flex-col items-center gap-6 border-b border-white/12 pb-10 text-center lg:flex-row lg:items-end lg:gap-14 lg:pb-14 lg:text-left">
+          <div className="max-w-2xl">
             <MaskReveal distance={14} duration={0.6}>
               <p className="mb-2.5 font-body text-[11px] font-medium tracking-[0.2em] text-[#DFC7B2] uppercase">
                 {footer.closingEyebrow}
@@ -59,12 +59,12 @@ export function Footer({ onJoinClick }: FooterProps) {
             </MaskReveal>
           </div>
 
-          <div className="flex justify-center lg:col-span-4 lg:justify-end">
+          <div className="flex w-full shrink-0 justify-center sm:w-auto lg:pb-1">
             <SheenButton
               variant="primary"
               size="lg"
               onClick={handleClosingCta}
-              className="w-full sm:w-auto"
+              className="w-full whitespace-nowrap sm:w-auto"
             >
               {footer.closingCta}
             </SheenButton>

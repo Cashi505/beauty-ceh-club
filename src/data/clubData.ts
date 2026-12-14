@@ -281,10 +281,10 @@ export const clubData: ClubData = {
     heroFloatingImageAlt: 'Вечерний коммерческий образ с сияющей кожей и гладким пучком',
     heroFloatingCaption: 'Декабрьский дроп: 4 эфира + база уроков',
     heroHighlights: [
-      { id: 'lessons', value: '50+ видеоуроков', label: 'в базе сразу после входа' },
-      { id: 'streams', value: '4 прямых эфира', label: 'в месяц с записью в HD' },
-      { id: 'reviews', value: 'Разборы работ', label: 'персонально от Анны' },
-      { id: 'price', value: 'от 967\u00A0₽/мес', label: 'при оплате за 3 месяца' },
+      { id: 'lessons', value: '50+ уроков', label: 'в базе клуба' },
+      { id: 'streams', value: '4 эфира', label: 'каждый месяц' },
+      { id: 'reviews', value: 'Разборы работ', label: 'от Анны Воробей' },
+      { id: 'price', value: 'от 967\u00A0₽/мес', label: 'за 3 месяца' },
     ],
     tickerItems: [
       'МАКИЯЖ',
@@ -622,12 +622,20 @@ export const clubData: ClubData = {
     ],
     collageImages: [
       {
+        src: '/images/look-creative-3.jpg',
+        alt: 'Участницы клуба на творческой съёмке с цветными акцентами',
+      },
+      {
         src: '/images/backstage-light.jpg',
         alt: 'Закулисье бьюти-съёмки со студийным светом',
       },
       {
-        src: '/images/look-creative-3.jpg',
-        alt: 'Творческая отработка образа в портфолио клуба',
+        src: '/images/look-smoky-2.jpg',
+        alt: 'Вечерний макияж из коллекции уроков клуба',
+      },
+      {
+        src: '/images/look-bronze-2.jpg',
+        alt: 'Сияющий бронзовый образ из портфолио клуба',
       },
     ],
     telegramPreviewImage: '',
