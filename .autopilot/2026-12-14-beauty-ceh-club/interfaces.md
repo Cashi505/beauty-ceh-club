@@ -22,3 +22,15 @@
 - Запуск: `npm run dev`
 - Полная проверка: `npx tsc --noEmit && npm run build`
 
+## Реализованные границы (из тасков)
+- **T01:** CSS-токены (`--bg-milk`, `--bg-linen`, `--bg-card`, `--ink`, `--ink-muted`, `--border`, `--accent`, `--accent-hover`, `--champagne`), Tailwind v4 `@theme` (`font-display`, `font-body`, `color-milk/linen/card/ink/ink-muted/accent/accent-hover/champagne`), `.sk-sheen`, `.no-scrollbar`, ассеты `/images/*.jpg` (включая `transform-before.jpg` и `transform-after.jpg`).
+- **T02:** `src/data/clubData.ts` (`ClubData`, `DirectionItem`, `PosterEvent`, `ClubLesson`, `BeforeAfterTechnique`, `FounderMetric`, `ReviewItem`, `TariffPlan`, `FaqItem`, `clubData`); `src/lib/analytics.ts` (`initAnalytics(config)`, `trackEvent(eventName, params?)`); `src/lib/useLenis.ts` (`useLenis(isModalOpen)`, `scrollToTarget(target, offset?)`); `src/components/motion/` (`MaskReveal`, `ParallaxFrame`, `SheenButton`).
+- **T03:** `Navbar({ onJoinClick })`, `HeroSection({ onJoinClick })`, `DirectionsSection({ onDirectionSelect? })`, `PosterSection({ onJoinClick })`.
+- **T04:** `BeforeAfterSlider(props?)`, `getTechniqueTargetPosition(techniqueId)`, `LibrarySection({ onJoinClick })`, `CommunitySection()`, `FounderSection()`.
+- **T05:** `ReviewsSection({ onJoinClick? })`, `PricingFaqSection({ onJoinClick })`, `JoinClubModal({ isOpen, initialTariffId, onClose })`, `MobileStickyCta({ onJoinClick, isModalOpen? })`, `Footer({ onJoinClick? })`, `App()`.
+
+
+
+
+
+

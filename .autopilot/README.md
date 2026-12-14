@@ -17,4 +17,4 @@
 
 | Начат | Папка | Статус | Итог |
 |---|---|---|---|
-| 2026-12-14 | `2026-12-14-beauty-ceh-club--wip` | в работе | — |
+| 2026-12-14 | `2026-12-14-beauty-ceh-club` | сдан | Собран премиальный editorial-лендинг BEAUTY ЦЕХ CLUB (React + Vite + Tailwind + Lenis + Framer Motion), готов к деплою на Vercel |
