@@ -3,6 +3,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion
 import { ArrowUpRight } from 'lucide-react';
 import { clubData } from '../data/clubData';
 import { trackEvent } from '../lib/analytics';
+import { ResponsiveImage } from './ResponsiveImage';
 import { MaskReveal } from './motion/MaskReveal';
 import { ParallaxFrame } from './motion/ParallaxFrame';
 
@@ -16,27 +17,31 @@ export function FounderSection() {
     offset: ['start end', 'end start'],
   });
 
-  const detailDriftY = useTransform(scrollYProgress, [0, 1], [28, -28]);
+  const detailDriftY = useTransform(scrollYProgress, [0, 1], [22, -22]);
+  const secondaryImage = founder.teachingImage?.trim() || founder.detailImage;
+  const secondaryAlt = founder.teachingImage?.trim()
+    ? founder.teachingImageAlt ?? founder.detailImageAlt
+    : founder.detailImageAlt;
 
   return (
     <section
       id="founder"
-      className="border-t border-[var(--border)] bg-[var(--bg-milk)] py-20 sm:py-28 lg:py-36"
+      className="border-t border-[var(--border)] bg-[var(--bg-milk)] py-12 sm:py-18 lg:py-26"
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
-          {/* Левая визуальная колонка: студийный портрет и перекрывающий кадр с кистью в 2.5D параллаксе */}
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-10 xl:px-12">
+        <div className="grid grid-cols-1 items-center gap-9 lg:grid-cols-12 lg:gap-14">
+          {/* Левая визуальная колонка: студийный портрет и кадр практики */}
           <div ref={visualRef} className="lg:col-span-6">
-            <div className="relative mx-auto max-w-[540px] pb-12 sm:pb-16 lg:mx-0">
+            <div className="relative mx-auto max-w-[480px] pb-10 sm:pb-14 lg:mx-0">
               <ParallaxFrame
-                offset={26}
-                scale={1.1}
-                className="aspect-[4/5] w-[86%] border border-[var(--border)] bg-[var(--bg-linen)] sm:w-[84%]"
+                offset={22}
+                scale={1.08}
+                className="aspect-[4/5] w-[85%] rounded-xl border border-[var(--border)] bg-[var(--bg-linen)] sm:w-[82%]"
               >
-                <img
+                <ResponsiveImage
                   src={founder.studioImage}
                   alt={founder.studioImageAlt}
-                  loading="lazy"
+                  sizes="(max-width: 1023px) 78vw, 400px"
                   className="h-full w-full object-cover object-top"
                 />
               </ParallaxFrame>
@@ -46,13 +51,13 @@ export function FounderSection() {
                   y: prefersReducedMotion ? 0 : detailDriftY,
                   willChange: prefersReducedMotion ? 'auto' : 'transform',
                 }}
-                className="absolute right-0 bottom-0 z-10 w-[50%] border-[6px] border-[var(--bg-milk)] bg-[var(--bg-card)] shadow-[0_20px_48px_rgba(22,20,19,0.14)] sm:w-[46%] sm:border-[8px]"
+                className="absolute right-0 bottom-0 z-10 w-[48%] rounded-xl border-[5px] border-[var(--bg-milk)] bg-[var(--bg-card)] shadow-[0_18px_42px_rgba(22,20,19,0.14)] sm:w-[45%] sm:border-[7px]"
               >
-                <div className="aspect-[4/5] w-full overflow-hidden bg-[var(--bg-linen)]">
-                  <img
-                    src={founder.detailImage}
-                    alt={founder.detailImageAlt}
-                    loading="lazy"
+                <div className="aspect-[4/5] w-full overflow-hidden rounded-lg bg-[var(--bg-linen)]">
+                  <ResponsiveImage
+                    src={secondaryImage}
+                    alt={secondaryAlt}
+                    sizes="(max-width: 1023px) 44vw, 220px"
                     className="h-full w-full object-cover object-top"
                   />
                 </div>
@@ -60,54 +65,52 @@ export function FounderSection() {
             </div>
           </div>
 
-          {/* Правая текстовая колонка: имя, роль, история, метрики и ссылка на Telegram */}
+          {/* Правая текстовая колонка */}
           <div className="text-center lg:col-span-6 lg:text-left">
-            <p className="text-[11px] font-medium tracking-[0.22em] text-[var(--ink-muted)] uppercase">
-              {founder.eyebrow}
+            <p className="font-body text-[11px] font-medium tracking-[0.2em] text-accent uppercase">
+              07 // {founder.eyebrow}
             </p>
 
-            <MaskReveal className="mt-3">
-              <h2 className="font-display text-4xl leading-[0.98] font-normal tracking-[-0.015em] text-[var(--ink)] sm:text-5xl lg:text-[60px]">
+            <MaskReveal className="mt-2.5">
+              <h2 className="font-display text-[clamp(2.1rem,4.4vw,3.6rem)] leading-[0.98] font-normal tracking-[-0.015em] text-[var(--ink)]">
                 {founder.name}
               </h2>
             </MaskReveal>
 
-            <p className="mt-3 text-sm font-medium tracking-[0.04em] text-[var(--accent)] sm:text-base">
+            <p className="mt-2.5 text-sm font-medium tracking-[0.03em] text-[var(--accent)] sm:text-base">
               {founder.role}
             </p>
 
-            <div className="mt-6 space-y-4 text-left text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
+            <div className="mt-5 space-y-3.5 text-left text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
               {founder.bio.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
 
-            <blockquote className="mt-7 border-l border-[var(--accent)]/45 pl-5 text-left font-display text-xl leading-snug italic text-[var(--ink)] sm:text-2xl">
+            <blockquote className="mt-5 border-l-2 border-[var(--accent)]/50 pl-4 text-left font-display text-lg leading-snug italic text-[var(--ink)] sm:mt-6 sm:pl-5 sm:text-2xl">
               «{founder.quote}»
             </blockquote>
 
-            {/* 3 монументальные метрики Анны Воробей */}
-            <div className="mt-9 grid grid-cols-1 border-t border-b border-[var(--border)] sm:grid-cols-3">
+            {/* 3 метрики в одну аккуратную строку даже на телефоне */}
+            <div className="mt-7 grid grid-cols-3 border-t border-b border-[var(--border)]">
               {founder.metrics.map((metric, idx) => (
                 <div
                   key={metric.id}
-                  className={`py-5 ${
-                    idx > 0
-                      ? 'border-t border-[var(--border)] sm:border-t-0 sm:border-l sm:pl-6'
-                      : ''
-                  } sm:pr-4`}
+                  className={`py-4 text-left ${
+                    idx > 0 ? 'border-l border-[var(--border)] pl-3 sm:pl-5' : ''
+                  } pr-2 sm:pr-4`}
                 >
-                  <p className="font-display text-4xl leading-none font-normal tracking-[-0.02em] text-[var(--ink)] sm:text-[44px]">
+                  <p className="font-display text-[26px] leading-none font-normal tracking-[-0.02em] whitespace-nowrap text-[var(--ink)] sm:text-4xl">
                     {metric.value}
                   </p>
-                  <p className="mt-2 text-xs tracking-[0.06em] text-[var(--ink-muted)] uppercase">
+                  <p className="mt-1.5 font-body text-[10px] leading-snug tracking-[0.04em] text-[var(--ink-muted)] uppercase sm:text-xs">
                     {metric.label}
                   </p>
                 </div>
               ))}
             </div>
 
-            <div className="mt-7 flex items-center justify-center gap-4 lg:justify-start">
+            <div className="mt-6 flex items-center justify-center gap-4 lg:justify-start">
               <a
                 href={telegram.channelUrl}
                 target="_blank"
@@ -117,7 +120,7 @@ export function FounderSection() {
                     channel: telegram.channelHandle,
                   })
                 }
-                className="group inline-flex items-center gap-2 border-b border-[var(--ink)]/30 pb-1 text-xs font-medium tracking-[0.14em] text-[var(--ink)] uppercase transition-colors duration-200 hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+                className="group inline-flex items-center gap-2 border-b border-[var(--ink)]/30 pb-1 text-xs font-medium tracking-[0.12em] text-[var(--ink)] uppercase transition-colors duration-200 hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
               >
                 <span>Telegram-канал {telegram.channelHandle}</span>
                 <ArrowUpRight

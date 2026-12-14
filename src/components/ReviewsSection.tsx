@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   CheckCheck,
   MessageSquareText,
   Play,
@@ -11,6 +12,7 @@ import {
 } from 'lucide-react';
 import { clubData, type ReviewItem } from '../data/clubData';
 import { trackEvent } from '../lib/analytics';
+import { ResponsiveImage } from './ResponsiveImage';
 import { MaskReveal } from './motion/MaskReveal';
 import { SheenButton } from './motion/SheenButton';
 
@@ -32,33 +34,43 @@ export function ReviewsSection({
   const { reviewsSection, reviews } = clubData;
   const prefersReducedMotion = useReducedMotion();
 
+  const visibleReviews = useMemo(
+    () =>
+      reviewsSection.showDemoReviews
+        ? reviews
+        : reviews.filter((item) => !item.isPlaceholder),
+    [reviews, reviewsSection.showDemoReviews],
+  );
+
+  const hasDemoItems = visibleReviews.some((item) => item.isPlaceholder);
+
   const carouselRef = useRef<HTMLDivElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const skipRestoreFocusRef = useRef(false);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
-  const [canScrollNext, setCanScrollNext] = useState(true);
-  const [activeVideoReview, setActiveVideoReview] = useState<ReviewItem | null>(
+  const [canScrollNext, setCanScrollNext] = useState(false);
+  const [activeReviewModal, setActiveReviewModal] = useState<ReviewItem | null>(
     null,
   );
 
-  const syncCarouselArrows = () => {
+  const syncCarouselArrows = useCallback(() => {
     const el = carouselRef.current;
     if (!el) return;
     setCanScrollPrev(el.scrollLeft > 8);
     setCanScrollNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 8);
-  };
+  }, []);
 
   useEffect(() => {
     syncCarouselArrows();
     window.addEventListener('resize', syncCarouselArrows);
     return () => window.removeEventListener('resize', syncCarouselArrows);
-  }, []);
+  }, [syncCarouselArrows, visibleReviews.length]);
 
   useEffect(() => {
-    onModalOpenChange?.(Boolean(activeVideoReview));
-  }, [activeVideoReview, onModalOpenChange]);
+    onModalOpenChange?.(Boolean(activeReviewModal));
+  }, [activeReviewModal, onModalOpenChange]);
 
   useEffect(() => {
     return () => {
@@ -67,7 +79,7 @@ export function ReviewsSection({
   }, [onModalOpenChange]);
 
   useEffect(() => {
-    if (!activeVideoReview) return;
+    if (!activeReviewModal) return;
 
     skipRestoreFocusRef.current = false;
     previousFocusRef.current =
@@ -85,7 +97,7 @@ export function ReviewsSection({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        setActiveVideoReview(null);
+        setActiveReviewModal(null);
         return;
       }
 
@@ -119,13 +131,17 @@ export function ReviewsSection({
         previousFocusRef.current?.focus();
       }
     };
-  }, [activeVideoReview]);
+  }, [activeReviewModal]);
+
+  if (visibleReviews.length === 0) {
+    return null;
+  }
 
   const scrollCarousel = (direction: 'prev' | 'next') => {
     const el = carouselRef.current;
     if (!el) return;
 
-    const cardWidth = Math.min(380, el.clientWidth * 0.84);
+    const cardWidth = Math.min(360, el.clientWidth * 0.84);
     el.scrollBy({
       left: direction === 'next' ? cardWidth : -cardWidth,
       behavior: prefersReducedMotion ? 'auto' : 'smooth',
@@ -133,91 +149,96 @@ export function ReviewsSection({
     trackEvent('reviews_carousel_nav', { direction });
   };
 
-  const handleOpenVideoReview = (item: ReviewItem) => {
-    setActiveVideoReview(item);
+  const handleOpenReviewModal = (item: ReviewItem) => {
+    setActiveReviewModal(item);
     trackEvent('review_video_open', { review_id: item.id });
   };
 
   const handleJoinFromModal = () => {
-    const reviewId = activeVideoReview?.id;
+    const reviewId = activeReviewModal?.id;
     skipRestoreFocusRef.current = true;
-    setActiveVideoReview(null);
-    trackEvent('review_video_join_click', {
-      review_id: reviewId,
-    });
+    setActiveReviewModal(null);
+    trackEvent('review_video_join_click', { review_id: reviewId });
     onJoinClick?.();
   };
+
+  const showCarouselControls = canScrollPrev || canScrollNext;
+  const activeModalHasVideo = Boolean(activeReviewModal?.videoUrl?.trim());
 
   return (
     <section
       id="reviews"
-      className="relative border-t border-[var(--border)] bg-milk py-18 sm:py-24 lg:py-30"
+      className="relative border-t border-[var(--border)] bg-milk py-12 sm:py-18 lg:py-24"
     >
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        <div className="flex flex-col items-center justify-between gap-8 border-b border-[var(--border)] pb-8 text-center lg:flex-row lg:items-end lg:text-left">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-10 xl:px-12">
+        <div className="flex flex-col items-center justify-between gap-5 border-b border-[var(--border)] pb-6 text-center lg:flex-row lg:items-end lg:pb-8 lg:text-left">
           <div className="max-w-2xl">
             <MaskReveal distance={14} duration={0.6}>
-              <p className="mb-3 font-body text-[11px] font-medium tracking-[0.2em] text-accent uppercase">
-                07 // {reviewsSection.eyebrow}
+              <p className="mb-2.5 font-body text-[11px] font-medium tracking-[0.2em] text-accent uppercase">
+                08 // {reviewsSection.eyebrow}
               </p>
             </MaskReveal>
 
-            <MaskReveal delay={0.08} distance={26} duration={0.8}>
-              <h2 className="font-display text-[clamp(2.2rem,4vw,3.75rem)] leading-[0.98] font-light tracking-[-0.015em] text-ink uppercase">
+            <MaskReveal delay={0.06} distance={22} duration={0.75}>
+              <h2 className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-[0.98] font-light tracking-[-0.015em] text-ink uppercase">
                 {reviewsSection.title}
               </h2>
             </MaskReveal>
 
-            <MaskReveal delay={0.14} distance={18} duration={0.7}>
-              <p className="mx-auto mt-4 max-w-xl font-body text-sm leading-relaxed text-ink-muted sm:text-base lg:mx-0">
+            <MaskReveal delay={0.12} distance={16} duration={0.65}>
+              <p className="mx-auto mt-3 max-w-xl font-body text-sm leading-relaxed text-ink-muted sm:text-base lg:mx-0">
                 {reviewsSection.subtitle}
               </p>
             </MaskReveal>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-4 lg:justify-end">
-            <span className="font-body text-[11px] tracking-[0.16em] text-ink-muted uppercase">
-              Живые отзывы дополняются
-            </span>
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => scrollCarousel('prev')}
-                disabled={!canScrollPrev}
-                aria-label="Предыдущие отзывы"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-card text-ink transition-colors hover:border-ink/40 hover:bg-linen disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-              >
-                <ArrowLeft className="h-4 w-4" strokeWidth={1.6} />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollCarousel('next')}
-                disabled={!canScrollNext}
-                aria-label="Следующие отзывы"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-card text-ink transition-colors hover:border-ink/40 hover:bg-linen disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-              >
-                <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
-              </button>
-            </div>
+          <div className="flex flex-wrap items-center justify-center gap-3.5 lg:justify-end">
+            {hasDemoItems && (
+              <span className="rounded-sm border border-[var(--border)] bg-card px-3 py-1.5 font-body text-[11px] tracking-[0.06em] text-ink-muted">
+                {reviewsSection.demoNotice}
+              </span>
+            )}
+            {showCarouselControls && (
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => scrollCarousel('prev')}
+                  disabled={!canScrollPrev}
+                  aria-label="Предыдущие отзывы"
+                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-card text-ink transition-colors hover:border-ink/40 hover:bg-linen disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:h-11 sm:w-11"
+                >
+                  <ArrowLeft className="h-4 w-4" strokeWidth={1.6} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollCarousel('next')}
+                  disabled={!canScrollNext}
+                  aria-label="Следующие отзывы"
+                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-card text-ink transition-colors hover:border-ink/40 hover:bg-linen disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:h-11 sm:w-11"
+                >
+                  <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
         <div
           ref={carouselRef}
           onScroll={syncCarouselArrows}
-          className="no-scrollbar mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2"
+          className="no-scrollbar mt-7 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 sm:mt-10 sm:gap-5"
         >
-          {reviews.map((item) => {
+          {visibleReviews.map((item) => {
             if (item.type === 'text') {
               const timeStamp = TEXT_TIMESTAMPS[item.id] ?? '11:24';
 
               return (
                 <article
                   key={item.id}
-                  className="flex w-[86%] shrink-0 snap-start flex-col justify-between rounded-2xl border border-[var(--border)] bg-card p-6 sm:w-[370px] sm:p-7"
+                  className="flex w-[84vw] max-w-[360px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-[var(--border)] bg-card p-5 sm:w-[355px] sm:p-6"
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
+                    <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] pb-3.5">
                       <div className="flex items-center gap-3">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-linen font-display text-lg text-ink">
                           {item.author.slice(0, 1)}
@@ -231,7 +252,7 @@ export function ReviewsSection({
                           </p>
                         </div>
                       </div>
-                      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-[var(--border)] bg-milk px-2.5 py-1 font-body text-[10px] tracking-[0.14em] whitespace-nowrap text-ink-muted uppercase">
+                      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-[var(--border)] bg-milk px-2.5 py-1 font-body text-[10px] tracking-[0.12em] whitespace-nowrap text-ink-muted uppercase">
                         <MessageSquareText
                           className="h-3 w-3 text-accent"
                           strokeWidth={1.6}
@@ -241,11 +262,11 @@ export function ReviewsSection({
                       </span>
                     </div>
 
-                    <div className="mt-5 rounded-xl border border-[var(--border)] bg-milk/70 p-4 sm:p-5">
-                      <p className="font-body text-sm leading-relaxed text-ink sm:text-[15px]">
+                    <div className="mt-4 rounded-xl border border-[var(--border)] bg-milk/70 p-4">
+                      <p className="font-body text-sm leading-relaxed text-ink">
                         «{item.quote}»
                       </p>
-                      <div className="mt-3 flex items-center justify-end gap-1.5 text-[11px] text-ink-muted">
+                      <div className="mt-2.5 flex items-center justify-end gap-1.5 text-[11px] text-ink-muted">
                         <span>{timeStamp}</span>
                         <CheckCheck
                           className="h-3.5 w-3.5 text-accent"
@@ -256,7 +277,7 @@ export function ReviewsSection({
                     </div>
                   </div>
 
-                  <div className="mt-5 flex items-center justify-between gap-3 pt-1">
+                  <div className="mt-4 flex items-center justify-between gap-2 pt-1">
                     {item.resultNote ? (
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-champagne/45 px-3 py-1 font-body text-[11px] font-medium text-ink">
                         <Sparkles
@@ -269,9 +290,11 @@ export function ReviewsSection({
                     ) : (
                       <span />
                     )}
-                    <span className="font-body text-[11px] text-ink-muted">
-                      Живые отзывы дополняются
-                    </span>
+                    {item.isPlaceholder && (
+                      <span className="font-body text-[11px] text-ink-muted">
+                        Пример
+                      </span>
+                    )}
                   </div>
                 </article>
               );
@@ -281,14 +304,14 @@ export function ReviewsSection({
               return (
                 <article
                   key={item.id}
-                  className="group flex w-[86%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-card sm:w-[370px]"
+                  className="group flex w-[84vw] max-w-[360px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-card sm:w-[355px]"
                 >
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-linen">
                     {item.image && (
-                      <img
+                      <ResponsiveImage
                         src={item.image}
                         alt={item.imageAlt ?? item.author}
-                        loading="lazy"
+                        sizes="(max-width: 639px) 84vw, 355px"
                         className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                       />
                     )}
@@ -297,85 +320,110 @@ export function ReviewsSection({
                       className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#161413]/75 via-[#161413]/15 to-transparent"
                     />
                     {item.resultNote && (
-                      <span className="absolute bottom-3.5 left-4 rounded-sm bg-[#161413]/70 px-3 py-1 font-body text-[11px] font-medium text-[#FCFBF9] backdrop-blur-md">
+                      <span className="absolute bottom-3 left-3.5 rounded-sm bg-[#161413]/75 px-3 py-1 font-body text-[11px] font-medium text-[#FCFBF9] backdrop-blur-md">
                         {item.resultNote}
                       </span>
                     )}
                   </div>
 
-                  <div className="flex flex-1 flex-col justify-between p-6">
+                  <div className="flex flex-1 flex-col justify-between p-5">
                     <p className="font-body text-sm leading-relaxed text-ink">
                       «{item.quote}»
                     </p>
-                    <div className="mt-5 border-t border-[var(--border)] pt-4">
-                      <p className="font-body text-sm font-semibold text-ink">
-                        {item.author}
-                      </p>
-                      <p className="font-body text-xs text-ink-muted">
-                        {item.role}, {item.city}
-                      </p>
+                    <div className="mt-4 flex items-end justify-between gap-2 border-t border-[var(--border)] pt-3.5">
+                      <div>
+                        <p className="font-body text-sm font-semibold text-ink">
+                          {item.author}
+                        </p>
+                        <p className="font-body text-xs text-ink-muted">
+                          {item.role}, {item.city}
+                        </p>
+                      </div>
+                      {item.isPlaceholder && (
+                        <span className="font-body text-[11px] text-ink-muted">
+                          Пример
+                        </span>
+                      )}
                     </div>
                   </div>
                 </article>
               );
             }
 
+            const hasVideo = Boolean(item.videoUrl?.trim());
+
             return (
               <article
                 key={item.id}
-                className="group relative flex w-[86%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[#161413] text-[#FCFBF9] sm:w-[340px]"
+                className="group relative flex w-[84vw] max-w-[360px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[#161413] text-[#FCFBF9] sm:w-[335px]"
               >
                 <button
                   type="button"
-                  onClick={() => handleOpenVideoReview(item)}
-                  aria-label={`Открыть видеоотзыв участницы ${item.author}`}
-                  className="relative flex h-full min-h-[420px] w-full cursor-pointer flex-col justify-between text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                  onClick={() => handleOpenReviewModal(item)}
+                  aria-label={
+                    hasVideo
+                      ? `Открыть видеоотзыв участницы ${item.author}`
+                      : `Открыть отзыв участницы ${item.author}`
+                  }
+                  className="relative flex h-full min-h-[340px] w-full cursor-pointer flex-col justify-between text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:min-h-[370px]"
                 >
                   {item.image && (
-                    <img
+                    <ResponsiveImage
                       src={item.image}
                       alt={item.imageAlt ?? item.author}
-                      loading="lazy"
+                      sizes="(max-width: 639px) 84vw, 335px"
                       className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                     />
                   )}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#161413]/92 via-[#161413]/35 to-[#161413]/25"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#161413]/92 via-[#161413]/45 to-[#161413]/25"
                   />
 
-                  <div className="relative z-10 flex items-center justify-between p-5">
-                    <span className="rounded-sm bg-[#161413]/65 px-2.5 py-1 font-body text-[10px] tracking-[0.16em] text-[#FCFBF9] uppercase backdrop-blur-md">
-                      Видеоотзыв ученицы
+                  <div className="relative z-10 flex items-center justify-between gap-2 p-4 sm:p-5">
+                    <span className="rounded-sm bg-[#161413]/70 px-2.5 py-1 font-body text-[10px] tracking-[0.14em] text-[#FCFBF9] uppercase backdrop-blur-md">
+                      {hasVideo
+                        ? 'Видеоотзыв ученицы'
+                        : item.isPlaceholder
+                          ? 'Пример отзыва'
+                          : 'Отзыв участницы'}
                     </span>
-                    {item.videoDuration && (
-                      <span className="rounded-sm bg-[#161413]/65 px-2.5 py-1 font-body text-[11px] font-medium text-[#DFC7B2] backdrop-blur-md">
+                    {hasVideo && item.videoDuration && (
+                      <span className="rounded-sm bg-[#161413]/70 px-2.5 py-1 font-body text-[11px] font-medium text-[#DFC7B2] backdrop-blur-md">
                         {item.videoDuration}
                       </span>
                     )}
                   </div>
 
-                  <div className="relative z-10 my-auto flex justify-center">
-                    <span className="flex h-15 w-15 items-center justify-center rounded-full border border-white/40 bg-[#FCFBF9]/92 text-[#161413] transition-transform duration-300 group-hover:scale-105">
-                      <Play
-                        className="ml-0.5 h-5 w-5 fill-[#161413]"
-                        strokeWidth={1.6}
-                        aria-hidden="true"
-                      />
-                    </span>
-                  </div>
+                  {hasVideo && (
+                    <div className="relative z-10 my-auto flex justify-center">
+                      <span className="flex h-14 w-14 items-center justify-center rounded-full border border-white/40 bg-[#FCFBF9]/92 text-[#161413] transition-transform duration-300 group-hover:scale-105">
+                        <Play
+                          className="ml-0.5 h-5 w-5 fill-[#161413]"
+                          strokeWidth={1.6}
+                          aria-hidden="true"
+                        />
+                      </span>
+                    </div>
+                  )}
 
-                  <div className="relative z-10 p-5 sm:p-6">
-                    <p className="line-clamp-3 font-body text-sm leading-relaxed text-[#FCFBF9]/90">
+                  <div className="relative z-10 mt-auto p-4 sm:p-5">
+                    <p className="line-clamp-3 font-body text-sm leading-relaxed text-[#FCFBF9]/92">
                       «{item.quote}»
                     </p>
-                    <div className="mt-4 border-t border-white/15 pt-3">
-                      <p className="font-body text-sm font-semibold text-[#FCFBF9]">
-                        {item.author}
-                      </p>
-                      <p className="font-body text-xs text-[#DFC7B2]">
-                        {item.role}, {item.city}
-                      </p>
+                    <div className="mt-3.5 flex items-end justify-between gap-2 border-t border-white/15 pt-3">
+                      <div>
+                        <p className="font-body text-sm font-semibold text-[#FCFBF9]">
+                          {item.author}
+                        </p>
+                        <p className="font-body text-xs text-[#DFC7B2]">
+                          {item.role}, {item.city}
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1 font-body text-[11px] tracking-[0.06em] whitespace-nowrap text-[#DFC7B2] uppercase">
+                        <span>{hasVideo ? 'Смотреть' : 'Читать'}</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
                     </div>
                   </div>
                 </button>
@@ -385,16 +433,16 @@ export function ReviewsSection({
         </div>
       </div>
 
-      {/* Модальное окно для видеоотзыва */}
+      {/* Модальное окно отзыва / видеоотзыва */}
       <AnimatePresence>
-        {activeVideoReview && (
+        {activeReviewModal && (
           <motion.div
             key="video-review-backdrop"
             initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.24 }}
-            onClick={() => setActiveVideoReview(null)}
+            transition={{ duration: 0.22 }}
+            onClick={() => setActiveReviewModal(null)}
             className="fixed inset-0 z-50 flex items-center justify-center bg-[#161413]/72 p-4 backdrop-blur-sm sm:p-6"
           >
             <motion.div
@@ -412,77 +460,70 @@ export function ReviewsSection({
               exit={
                 prefersReducedMotion
                   ? { opacity: 0 }
-                  : { opacity: 0, y: 12, scale: 0.98 }
+                  : { opacity: 0, y: 10, scale: 0.98 }
               }
-              transition={{ duration: 0.3, ease: MODAL_EASE }}
+              transition={{ duration: 0.28, ease: MODAL_EASE }}
               onClick={(event) => event.stopPropagation()}
-              className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--border)] bg-card p-6 sm:p-8"
+              className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--border)] bg-card p-5 sm:p-7"
             >
               <button
                 ref={closeButtonRef}
                 type="button"
-                onClick={() => setActiveVideoReview(null)}
-                aria-label="Закрыть видеоотзыв"
+                onClick={() => setActiveReviewModal(null)}
+                aria-label="Закрыть отзыв"
                 className="absolute top-4 right-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-milk text-ink transition-colors hover:bg-linen focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
               >
                 <X className="h-4 w-4" strokeWidth={1.75} />
               </button>
 
               <p className="font-body text-[11px] font-medium tracking-[0.2em] text-accent uppercase">
-                Видеоотзыв участницы
+                {activeModalHasVideo
+                  ? 'Видеоотзыв участницы'
+                  : activeReviewModal.isPlaceholder
+                    ? 'Пример отзыва участницы'
+                    : 'Отзыв участницы'}
               </p>
               <h3
                 id="video-review-title"
-                className="mt-2 font-display text-3xl leading-tight font-normal text-ink"
+                className="mt-1.5 pr-10 font-display text-2xl leading-tight font-normal text-ink sm:text-3xl"
               >
-                {activeVideoReview.author}
+                {activeReviewModal.author}
               </h3>
               <p className="mt-1 font-body text-xs text-ink-muted">
-                {activeVideoReview.role}, {activeVideoReview.city}
-                {activeVideoReview.videoDuration
-                  ? ` · ${activeVideoReview.videoDuration}`
+                {activeReviewModal.role}, {activeReviewModal.city}
+                {activeModalHasVideo && activeReviewModal.videoDuration
+                  ? ` · ${activeReviewModal.videoDuration}`
                   : ''}
               </p>
 
-              {activeVideoReview.videoUrl ? (
-                <div className="relative mt-5 aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-[#161413]">
+              {activeModalHasVideo ? (
+                <div className="relative mt-4 aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-[#161413]">
                   <video
-                    src={activeVideoReview.videoUrl}
-                    poster={activeVideoReview.image}
+                    src={activeReviewModal.videoUrl}
+                    poster={activeReviewModal.image}
                     controls
                     playsInline
                     className="h-full w-full object-cover"
                   />
                 </div>
               ) : (
-                activeVideoReview.image && (
-                  <div className="relative mt-5 aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-linen">
-                    <img
-                      src={activeVideoReview.image}
-                      alt={activeVideoReview.imageAlt ?? activeVideoReview.author}
+                activeReviewModal.image && (
+                  <div className="relative mt-4 aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-linen">
+                    <ResponsiveImage
+                      src={activeReviewModal.image}
+                      alt={activeReviewModal.imageAlt ?? activeReviewModal.author}
+                      sizes="(max-width: 512px) 90vw, 480px"
                       className="h-full w-full object-cover object-top"
                     />
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-[#161413]/45"
-                    />
-                    <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
-                      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FCFBF9]/95 text-[#161413]">
-                        <Play className="ml-0.5 h-4 w-4 fill-[#161413]" />
-                      </span>
-                      <span className="mt-3 rounded-sm border border-white/25 bg-[#161413]/75 px-3.5 py-1.5 font-body text-xs text-[#FCFBF9] backdrop-blur-md">
-                        Слот для видеокружочка или ролика реальной ученицы от Анны
-                      </span>
-                    </div>
                   </div>
                 )
               )}
 
-              <blockquote className="mt-5 border-l-2 border-accent pl-4 font-body text-sm leading-relaxed text-ink sm:text-base">
-                «{activeVideoReview.quote}»
+              <blockquote className="mt-4 border-l-2 border-accent pl-4 font-body text-sm leading-relaxed text-ink sm:text-base">
+                «{activeReviewModal.quote}»
               </blockquote>
 
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                 <SheenButton
                   variant="primary"
                   size="md"
@@ -493,8 +534,8 @@ export function ReviewsSection({
                 </SheenButton>
                 <button
                   type="button"
-                  onClick={() => setActiveVideoReview(null)}
-                  className="cursor-pointer py-2 font-body text-xs font-medium tracking-[0.14em] text-ink-muted uppercase transition-colors hover:text-ink"
+                  onClick={() => setActiveReviewModal(null)}
+                  className="cursor-pointer py-2 font-body text-xs font-medium tracking-[0.12em] text-ink-muted uppercase transition-colors hover:text-ink"
                 >
                   Закрыть окно
                 </button>

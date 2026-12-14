@@ -21,14 +21,19 @@ export function MobileStickyCta({
 
   useEffect(() => {
     const updateVisibility = () => {
-      const scrolledPastHero = window.scrollY > 520;
+      const scrolledPastHero = window.scrollY > 460;
       const pricingEl = document.getElementById('pricing');
+      const footerEl = document.querySelector('footer');
+
       const reachedPricing = pricingEl
         ? pricingEl.getBoundingClientRect().top <= window.innerHeight * 0.85
         : false;
+      const reachedFooter = footerEl
+        ? footerEl.getBoundingClientRect().top <= window.innerHeight
+        : false;
 
       setHasScrolledPastHero(scrolledPastHero);
-      setIsPricingOrFooterReached(reachedPricing);
+      setIsPricingOrFooterReached(reachedPricing || reachedFooter);
     };
 
     updateVisibility();
@@ -74,23 +79,23 @@ export function MobileStickyCta({
           initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 24 }}
-          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border)] bg-milk/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md md:hidden"
+          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border)] bg-milk/95 px-3.5 pt-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:px-5 lg:hidden"
         >
-          <div className="mx-auto flex max-w-md items-center justify-between gap-3">
+          <div className="mx-auto flex max-w-lg items-center justify-between gap-2 sm:gap-3">
             <div className="min-w-0">
-              <p className="truncate font-display text-lg leading-tight font-normal text-ink">
+              <p className="font-display text-[15px] leading-tight font-medium whitespace-nowrap text-ink sm:text-lg">
                 {clubData.brand.title}
               </p>
-              <p className="font-body text-[11px] text-ink-muted">
-                от 967 ₽ в месяц · доступ сразу
+              <p className="font-body text-[11px] leading-tight whitespace-nowrap text-ink-muted">
+                {'от 967\u00A0₽/мес · доступ сразу'}
               </p>
             </div>
             <SheenButton
               variant="primary"
               size="sm"
               onClick={handleClick}
-              className="shrink-0"
+              className="shrink-0 px-3.5 text-[11px] whitespace-nowrap sm:px-5 sm:text-xs"
             >
               {clubData.brand.ctaPrimary}
             </SheenButton>

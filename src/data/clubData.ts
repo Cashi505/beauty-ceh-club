@@ -15,6 +15,12 @@
  * ============================================================================
  */
 
+export interface HeroHighlight {
+  id: string;
+  value: string;
+  label: string;
+}
+
 export interface DirectionItem {
   id: string;
   title: string;
@@ -27,6 +33,14 @@ export interface DirectionItem {
 export interface PosterEvent {
   id: string;
   date: string;
+  /** Дата в формате ГГГГ-ММ-ДД для автоматического расчёта «прошёл / предстоит» */
+  isoDate: string;
+  /** Время начала эфира (например, "19:00"). Если пусто, на сайте не выдумывается */
+  time?: string;
+  /** Часовой пояс эфира (например, "МСК") */
+  timezone?: string;
+  /** Статус записи для прошедших событий */
+  recordingStatus?: 'available' | 'processing' | 'none';
   title: string;
   speaker: string;
   description: string;
@@ -79,6 +93,12 @@ export interface CommunityPillar {
   description: string;
 }
 
+export interface ClubInsideRitual {
+  id: string;
+  period: string;
+  detail: string;
+}
+
 export interface CommunityConfig {
   eyebrow: string;
   title: string;
@@ -88,6 +108,14 @@ export interface CommunityConfig {
     src: string;
     alt: string;
   }[];
+  /** Скриншот закрытого Telegram-канала / чата от Анны (опционально) */
+  telegramPreviewImage?: string;
+  telegramPreviewAlt?: string;
+  /** Фото Анны в процессе обучения / разбора (опционально) */
+  teachingImage?: string;
+  teachingImageAlt?: string;
+  insideCardTitle: string;
+  insideRituals: ClubInsideRitual[];
 }
 
 export interface FounderMetric {
@@ -106,6 +134,9 @@ export interface FounderConfig {
   studioImageAlt: string;
   detailImage: string;
   detailImageAlt: string;
+  /** Дополнительное фото Анны в процессе обучения (опционально) */
+  teachingImage?: string;
+  teachingImageAlt?: string;
   metrics: FounderMetric[];
 }
 
@@ -177,6 +208,7 @@ export interface ClubData {
     heroFloatingImage: string;
     heroFloatingImageAlt: string;
     heroFloatingCaption: string;
+    heroHighlights: HeroHighlight[];
     tickerItems: string[];
   };
   telegram: TelegramLinks;
@@ -207,6 +239,9 @@ export interface ClubData {
     eyebrow: string;
     title: string;
     subtitle: string;
+    /** Переключите в false перед запуском, чтобы скрыть демо-отзывы без реальных файлов */
+    showDemoReviews: boolean;
+    demoNotice: string;
   };
   reviews: ReviewItem[];
   tariffsSection: {
@@ -245,6 +280,12 @@ export const clubData: ClubData = {
     heroFloatingImage: '/images/look-bridal-2.jpg',
     heroFloatingImageAlt: 'Вечерний коммерческий образ с сияющей кожей и гладким пучком',
     heroFloatingCaption: 'Декабрьский дроп: 4 эфира + база уроков',
+    heroHighlights: [
+      { id: 'lessons', value: '50+ видеоуроков', label: 'в базе сразу после входа' },
+      { id: 'streams', value: '4 прямых эфира', label: 'в месяц с записью в HD' },
+      { id: 'reviews', value: 'Разборы работ', label: 'персонально от Анны' },
+      { id: 'price', value: 'от 967\u00A0₽/мес', label: 'при оплате за 3 месяца' },
+    ],
     tickerItems: [
       'МАКИЯЖ',
       'ПРИЧЁСКИ',
@@ -356,28 +397,40 @@ export const clubData: ClubData = {
     {
       id: 'dec-05',
       date: '5 декабря',
+      isoDate: '2026-12-05',
+      time: '',
+      timezone: 'МСК',
+      recordingStatus: 'available',
       title: 'Коммерческий макияж',
       speaker: 'Анна Воробей',
       description:
         'Сияющая кожа, кремовые текстуры и лифтинг-тушёвка для вечерних клиентов.',
-      image: '/images/look-smoky-1.jpg',
+      image: '/images/look-smoky-2.jpg',
       imageAlt: 'Коммерческий вечерний макияж для новогодних мероприятий',
       format: 'Прямой эфир + запись',
     },
     {
       id: 'dec-12',
       date: '12 декабря',
+      isoDate: '2026-12-12',
+      time: '',
+      timezone: 'МСК',
+      recordingStatus: 'available',
       title: 'Актуальные укладки',
       speaker: 'Анна Воробей',
       description:
         'Быстрые вечерние пучки и объёмные волны, которые держатся до утра.',
-      image: '/images/look-bridal-1.jpg',
+      image: '/images/look-bridal-2.jpg',
       imageAlt: 'Актуальная вечерняя укладка с чистым объёмом',
       format: 'Практический воркшоп',
     },
     {
       id: 'dec-19',
       date: '19 декабря',
+      isoDate: '2026-12-19',
+      time: '',
+      timezone: 'МСК',
+      recordingStatus: 'none',
       title: 'Съёмка работ и контент',
       speaker: 'Анна Воробей',
       description:
@@ -389,11 +442,15 @@ export const clubData: ClubData = {
     {
       id: 'dec-26',
       date: '26 декабря',
+      isoDate: '2026-12-26',
+      time: '',
+      timezone: 'МСК',
+      recordingStatus: 'none',
       title: 'Разборы работ участниц',
       speaker: 'Анна Воробей',
       description:
         'Разбор ваших кейсов перед Новым годом и ответы на вопросы по чекам.',
-      image: '/images/look-creative-1.jpg',
+      image: '/images/look-creative-3.jpg',
       imageAlt: 'Портфолио участницы для разбора в прямом эфире',
       format: 'Живая сессия Q&A',
     },
@@ -414,7 +471,7 @@ export const clubData: ClubData = {
       duration: '28:16',
       title: 'Вечерний Smoky & дорогая кожа',
       category: 'Макияж',
-      image: '/images/look-smoky-2.jpg',
+      image: '/images/look-smoky-1.jpg',
       imageAlt: 'Урок по вечернему smoky и сияющей коже',
       techniques: [
         'Стойкая подготовка кожи',
@@ -429,7 +486,7 @@ export const clubData: ClubData = {
       duration: '34:20',
       title: 'Свадебный образ и гладкий пучок',
       category: 'Макияж и причёски',
-      image: '/images/look-bridal-2.jpg',
+      image: '/images/look-bridal-1.jpg',
       imageAlt: 'Урок по свадебному макияжу и гладкому пучку',
       techniques: [
         'Чистая архитектура пучка',
@@ -444,7 +501,7 @@ export const clubData: ClubData = {
       duration: '41:08',
       title: 'Студийный свет и съёмка на телефон',
       category: 'Фото и свет',
-      image: '/images/backstage-light.jpg',
+      image: '/images/founder-brush.jpg',
       imageAlt: 'Урок по настройке студийного света и съёмке на телефон',
       techniques: [
         'Схема с одним источником',
@@ -474,7 +531,7 @@ export const clubData: ClubData = {
       duration: '22:10',
       title: 'Креативная геометрия и цвет',
       category: 'Креатив',
-      image: '/images/look-creative-3.jpg',
+      image: '/images/look-creative-2.jpg',
       imageAlt: 'Урок по креативной графике и цветовым акцентам',
       techniques: [
         'Чёткая графика подводкой',
@@ -565,20 +622,39 @@ export const clubData: ClubData = {
     ],
     collageImages: [
       {
-        src: '/images/look-creative-3.jpg',
-        alt: 'Участницы клуба на творческой съёмке с цветными акцентами',
-      },
-      {
         src: '/images/backstage-light.jpg',
         alt: 'Закулисье бьюти-съёмки со студийным светом',
       },
       {
-        src: '/images/look-smoky-2.jpg',
-        alt: 'Вечерний макияж из коллекции уроков клуба',
+        src: '/images/look-creative-3.jpg',
+        alt: 'Творческая отработка образа в портфолио клуба',
+      },
+    ],
+    telegramPreviewImage: '',
+    telegramPreviewAlt: 'Скриншот закрытого Telegram-канала BEAUTY ЦЕХ CLUB',
+    teachingImage: '',
+    teachingImageAlt: 'Анна Воробей во время разбора работ участниц',
+    insideCardTitle: 'Ритм закрытого клуба',
+    insideRituals: [
+      {
+        id: 'ritual-channel',
+        period: 'Закрытый Telegram-канал',
+        detail: 'База из 50+ видеоуроков и списков продуктов доступна сразу после входа',
       },
       {
-        src: '/images/look-bronze-2.jpg',
-        alt: 'Сияющий бронзовый образ из портфолио клуба',
+        id: 'ritual-streams',
+        period: 'Еженедельно',
+        detail: 'Живые эфиры с практикой по макияжу, укладкам, свету и съёмке',
+      },
+      {
+        id: 'ritual-reviews',
+        period: 'Разборы работ',
+        detail: 'Персональная обратная связь от Анны по фото, тушёвке и ракурсу',
+      },
+      {
+        id: 'ritual-chat',
+        period: 'Чат 24/7',
+        detail: 'Обсуждение сложных клиентов, косметичек и цен с коллегами',
       },
     ],
   },
@@ -600,6 +676,8 @@ export const clubData: ClubData = {
     studioImageAlt: 'Анна Воробей в бьюти-студии',
     detailImage: '/images/founder-brush.jpg',
     detailImageAlt: 'Анна Воробей за работой кистью над деталями образа',
+    teachingImage: '',
+    teachingImageAlt: 'Анна Воробей в процессе обучения мастеров',
     metrics: [
       { id: 'years', value: '10+', label: 'лет в профессии' },
       { id: 'students', value: '1 000+', label: 'учениц по всему миру' },
@@ -614,7 +692,9 @@ export const clubData: ClubData = {
     eyebrow: 'Живой отклик',
     title: 'О КЛУБЕ ГОВОРЯТ ЕГО УЧАСТНИЦЫ',
     subtitle:
-      'Реальные впечатления мастеров после внедрения уроков по коже, свету и продвижению.',
+      'Впечатления мастеров после внедрения уроков по коже, свету и продвижению.',
+    showDemoReviews: true,
+    demoNotice: 'Демонстрационные карточки · живые отзывы загружаются',
   },
   reviews: [
     // Placeholder: замените на скрин из Telegram-чата клуба
@@ -625,7 +705,7 @@ export const clubData: ClubData = {
       role: 'Визажист, 3 года в профессии',
       city: 'Москва',
       quote:
-        'После эфира по кремовой коррекции и свету на телефон клиентки стали сами спрашивать, кто меня фотографировал. Подняла чек с 4 500 до 6 500 рублей за декабрь.',
+        'После эфира по кремовой коррекции и свету на телефон клиентки стали сами спрашивать, кто меня фотографировал. Подняла чек с 4\u00A0500 до 6\u00A0500 рублей за декабрь.',
       resultNote: 'Рост чека +44% за месяц',
       isPlaceholder: true,
     },
@@ -643,18 +723,18 @@ export const clubData: ClubData = {
       imageAlt: 'Результат участницы клуба: чистый макияж и укладка',
       isPlaceholder: true,
     },
-    // Placeholder: замените на видео-кружочек или ролик реальной ученицы
+    // Placeholder: добавьте videoUrl для реального видеоотзыва ученицы
     {
       id: 'rev-3',
       type: 'video',
       author: 'Дарья С.',
-      role: 'Участница клуба (пример видеоотзыва)',
+      role: 'Визажист',
       city: 'Казань',
       quote:
         'Чат в Телеграме заменил мне кучу разрозненных курсов. Любой вопрос по косметичке или сложным волосам решается за 10 минут.',
-      videoDuration: '01:24',
-      image: '/images/backstage-light.jpg',
-      imageAlt: 'Макет карточки видеоотзыва ученицы о практике в клубе',
+      videoDuration: '',
+      image: '/images/look-creative-1.jpg',
+      imageAlt: 'Отзыв участницы клуба о практике в BEAUTY ЦЕХ CLUB',
       isPlaceholder: true,
     },
     // Placeholder: замените на фото работы участницы
@@ -671,18 +751,18 @@ export const clubData: ClubData = {
       imageAlt: 'Бронзовый образ участницы клуба для портфолио',
       isPlaceholder: true,
     },
-    // Placeholder: замените на второй видео-кружочек или ролик ученицы
+    // Placeholder: добавьте videoUrl для второго реального видеоотзыва ученицы
     {
       id: 'rev-5',
       type: 'video',
       author: 'София Л.',
-      role: 'Участница клуба (пример видеоотзыва)',
+      role: 'Стилист по макияжу',
       city: 'Дубай',
       quote:
         'Обожаю разборы работ в конце месяца. Анна всегда находит те самые два миллиметра в тушёвке или ракурсе, которые меняют всё впечатление от кадра.',
-      videoDuration: '00:58',
-      image: '/images/look-smoky-1.jpg',
-      imageAlt: 'Макет карточки видеоотзыва участницы о разборах работ',
+      videoDuration: '',
+      image: '/images/look-smoky-2.jpg',
+      imageAlt: 'Отзыв участницы клуба о разборах работ с Анной Воробей',
       isPlaceholder: true,
     },
   ],
@@ -702,7 +782,7 @@ export const clubData: ClubData = {
       id: '1m',
       name: '1 месяц',
       badge: 'Знакомство с клубом',
-      price: '1 419 ₽',
+      price: '1\u00A0419\u00A0₽',
       periodLabel: 'за 30 дней доступа',
       description:
         'Идеальный формат, чтобы протестировать уроки, эфиры декабря и атмосферу закрытого комьюнити.',
@@ -720,10 +800,10 @@ export const clubData: ClubData = {
       id: '3m',
       name: '3 месяца',
       badge: 'Выгодное участие',
-      price: '2 900 ₽',
+      price: '2\u00A0900\u00A0₽',
       periodLabel: 'за 90 дней доступа',
-      perMonth: '967 ₽ в месяц',
-      savingsBadge: 'Экономия 1 357 ₽',
+      perMonth: '967\u00A0₽ в месяц',
+      savingsBadge: 'Экономия 1\u00A0357\u00A0₽',
       description:
         'Системный рост техники, портфолио и дохода за сезон вместе с наставником и сильным окружением.',
       features: [

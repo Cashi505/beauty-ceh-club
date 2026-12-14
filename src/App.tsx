@@ -19,12 +19,14 @@ export default function App() {
   const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
   const [isLessonModalOpen, setIsLessonModalOpen] = useState(false);
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [selectedTariffId, setSelectedTariffId] = useState<string>('3m');
 
   const isAnyModalOpen =
     isJoinModalOpen || isLessonModalOpen || isVideoModalOpen;
+  const isOverlayOpen = isAnyModalOpen || isMobileMenuOpen;
 
-  useLenis(isAnyModalOpen);
+  useLenis(isOverlayOpen);
 
   useEffect(() => {
     initAnalytics(clubData.analytics);
@@ -42,7 +44,10 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-milk text-ink">
-      <Navbar onJoinClick={() => openJoinModal('3m')} />
+      <Navbar
+        onJoinClick={() => openJoinModal('3m')}
+        onMobileMenuChange={setIsMobileMenuOpen}
+      />
 
       <main>
         <HeroSection onJoinClick={() => openJoinModal('3m')} />
@@ -67,7 +72,7 @@ export default function App() {
 
       <MobileStickyCta
         onJoinClick={() => openJoinModal('3m')}
-        isModalOpen={isAnyModalOpen}
+        isModalOpen={isOverlayOpen}
       />
 
       <JoinClubModal

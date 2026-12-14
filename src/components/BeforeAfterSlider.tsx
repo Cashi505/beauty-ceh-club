@@ -9,10 +9,11 @@ import {
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { clubData, type BeforeAfterTechnique } from '../data/clubData';
 import { trackEvent } from '../lib/analytics';
+import { ResponsiveImage } from './ResponsiveImage';
 
 export interface BeforeAfterSliderProps {
   className?: string;
-  /** Внешнее управление активной техникой (для 2-колоночного макета в LibrarySection) */
+  /** Внешнее управление активной техникой */
   activeTechniqueId?: string;
   onTechniqueSelect?: (technique: BeforeAfterTechnique) => void;
   /** Внешнее управление позицией разделителя в процентах (0 = только ПОСЛЕ, 100 = только ДО) */
@@ -22,10 +23,6 @@ export interface BeforeAfterSliderProps {
   showTechniqueChips?: boolean;
 }
 
-/**
- * Проценты видимости слоя ДО (слева), чтобы при клике по чипу открывалось
- * 68% / 75% / 82% образа ПОСЛЕ и фокусная точка на лице попадала в кадр.
- */
 const TECHNIQUE_SPLIT_TARGETS: Record<string, number> = {
   skin: 30,
   liner: 26,
@@ -41,8 +38,8 @@ export function getTechniqueTargetPosition(techniqueId: string): number {
 }
 
 /**
- * Интерактивная шторка «ДО / ПОСЛЕ» (Saltline + Trylook) с поддержкой мыши,
- * касаний, клика по кадру, клавиатуры и интерактивных чипов техник.
+ * Интерактивная шторка «ДО / ПОСЛЕ» с поддержкой мыши, касаний
+ * (не мешает вертикальной прокрутке на телефоне) и клавиатуры.
  */
 export function BeforeAfterSlider({
   className = '',
@@ -63,6 +60,21 @@ export function BeforeAfterSlider({
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const sliderRef = useRef<HTMLDivElement | null>(null);
+  const gestureRef = useRef<{
+    pointerId: number | null;
+    startX: number;
+    startY: number;
+    pointerType: string;
+    lockedHorizontal: boolean;
+    moved: boolean;
+  }>({
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    pointerType: 'mouse',
+    lockedHorizontal: false,
+    moved: false,
+  });
 
   const currentPosition = controlledPosition ?? internalPosition;
   const currentTechniqueId = controlledTechniqueId ?? internalTechniqueId;
@@ -92,24 +104,86 @@ export function BeforeAfterSlider({
     [commitPosition],
   );
 
-  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+  const handleHandlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 && event.pointerType === 'mouse') return;
-    event.currentTarget.setPointerCapture(event.pointerId);
+    event.stopPropagation();
+    gestureRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      pointerType: event.pointerType,
+      lockedHorizontal: true,
+      moved: false,
+    };
+    containerRef.current?.setPointerCapture(event.pointerId);
     setIsDragging(true);
     updateFromClientX(event.clientX);
     sliderRef.current?.focus({ preventScroll: true });
   };
 
+  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0 && event.pointerType === 'mouse') return;
+
+    gestureRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      pointerType: event.pointerType,
+      lockedHorizontal: event.pointerType === 'mouse',
+      moved: false,
+    };
+
+    if (event.pointerType === 'mouse') {
+      event.currentTarget.setPointerCapture(event.pointerId);
+      setIsDragging(true);
+      updateFromClientX(event.clientX);
+      sliderRef.current?.focus({ preventScroll: true });
+    }
+  };
+
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (!isDragging) return;
+    const gesture = gestureRef.current;
+    if (gesture.pointerId !== event.pointerId) return;
+
+    const dx = event.clientX - gesture.startX;
+    const dy = event.clientY - gesture.startY;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+      gesture.moved = true;
+    }
+
+    if (!gesture.lockedHorizontal) {
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+        gesture.lockedHorizontal = true;
+        if (!event.currentTarget.hasPointerCapture(event.pointerId)) {
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }
+        setIsDragging(true);
+      } else if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+        gesture.pointerId = null;
+        return;
+      } else {
+        return;
+      }
+    }
+
     updateFromClientX(event.clientX);
   };
 
   const stopDragging = (event: PointerEvent<HTMLDivElement>) => {
-    if (!isDragging) return;
+    const gesture = gestureRef.current;
+    if (gesture.pointerId !== event.pointerId) return;
+
+    // Если это был короткий тап по фото на телефоне — мягко переместим шторку
+    if (!gesture.moved && gesture.pointerType !== 'mouse') {
+      updateFromClientX(event.clientX);
+    }
+
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
+
+    gestureRef.current.pointerId = null;
+    gestureRef.current.lockedHorizontal = false;
     setIsDragging(false);
   };
 
@@ -141,7 +215,11 @@ export function BeforeAfterSlider({
 
   useEffect(() => {
     if (!isDragging) return;
-    const handleWindowBlur = () => setIsDragging(false);
+    const handleWindowBlur = () => {
+      gestureRef.current.pointerId = null;
+      gestureRef.current.lockedHorizontal = false;
+      setIsDragging(false);
+    };
     window.addEventListener('blur', handleWindowBlur);
     return () => window.removeEventListener('blur', handleWindowBlur);
   }, [isDragging]);
@@ -158,46 +236,47 @@ export function BeforeAfterSlider({
         onPointerMove={handlePointerMove}
         onPointerUp={stopDragging}
         onPointerCancel={stopDragging}
-        className="group relative aspect-[4/5] w-full overflow-hidden border border-[var(--border)] bg-[var(--bg-linen)] select-none touch-none cursor-ew-resize"
+        className="group relative aspect-[4/4.6] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-linen)] select-none touch-pan-y cursor-ew-resize sm:aspect-[4/5]"
       >
         {/* Базовый слой: ПОСЛЕ */}
-        <img
+        <ResponsiveImage
           src={beforeAfter.afterImage}
           alt={beforeAfter.afterAlt}
           draggable={false}
+          sizes="(max-width: 639px) 92vw, 540px"
           className="absolute inset-0 h-full w-full object-cover object-[50%_18%]"
         />
 
-        {/* Перекрывающий слой: ДО, обрезается по текущей позиции разделителя */}
+        {/* Перекрывающий слой: ДО */}
         <div
           className={`absolute inset-0 overflow-hidden ${
             isDragging
               ? ''
-              : 'transition-[clip-path] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]'
+              : 'transition-[clip-path] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)]'
           }`}
           style={{
             clipPath: `inset(0 ${100 - currentPosition}% 0 0)`,
           }}
         >
-          <img
+          <ResponsiveImage
             src={beforeAfter.beforeImage}
             alt={beforeAfter.beforeAlt}
             draggable={false}
+            sizes="(max-width: 639px) 92vw, 540px"
             className="absolute inset-0 h-full w-full object-cover object-[50%_18%]"
           />
         </div>
 
-        {/* Тонкий нижний градиент для читаемости стеклянных пилюль */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#161413]/55 via-[#161413]/15 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#161413]/55 via-[#161413]/15 to-transparent"
         />
 
-        {/* Аккуратный ювелирный маркер активной техники на слое ПОСЛЕ */}
+        {/* Аккуратная метка активной техники на слое ПОСЛЕ */}
         {activeTechnique && (
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-1/2 transition-all duration-500 ${
+            className={`pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-1/2 transition-all duration-450 ${
               hotspotVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-75'
             }`}
             style={{
@@ -209,10 +288,10 @@ export function BeforeAfterSlider({
               <span className="absolute inline-flex h-6 w-6 animate-ping rounded-full border border-white/80 bg-white/20" />
               <span className="relative h-3.5 w-3.5 rounded-full border-2 border-white bg-[var(--accent)] shadow-[0_2px_10px_rgba(22,20,19,0.55)]" />
               <span
-                className={`absolute top-1/2 -translate-y-1/2 rounded-sm border border-white/20 bg-[#161413]/82 px-2 py-0.5 font-body text-[10px] font-medium tracking-[0.04em] whitespace-nowrap text-[#FCFBF9] shadow-md backdrop-blur-md ${
-                  activeTechnique.hotspot.x > 60
-                    ? 'right-5'
-                    : 'left-5'
+                className={`absolute top-1/2 max-w-[140px] -translate-y-1/2 rounded-sm border border-white/20 bg-[#161413]/85 px-2 py-0.5 font-body text-[10px] leading-tight font-medium tracking-[0.03em] text-[#FCFBF9] shadow-md backdrop-blur-md sm:max-w-none sm:whitespace-nowrap ${
+                  activeTechnique.hotspot.x > 56
+                    ? 'right-5 text-right'
+                    : 'left-5 text-left'
                 }`}
               >
                 {activeTechnique.label}
@@ -221,7 +300,7 @@ export function BeforeAfterSlider({
           </div>
         )}
 
-        {/* Вертикальный разделитель с круглой ручкой */}
+        {/* Вертикальный разделитель и ручка перетаскивания */}
         <div
           ref={sliderRef}
           role="slider"
@@ -236,23 +315,26 @@ export function BeforeAfterSlider({
           className={`absolute inset-y-0 z-20 -translate-x-1/2 focus-visible:outline-none ${
             isDragging
               ? ''
-              : 'transition-[left] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]'
+              : 'transition-[left] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)]'
           }`}
         >
           <div className="mx-auto h-full w-[1.5px] bg-[var(--champagne)] shadow-[0_0_12px_rgba(22,20,19,0.45)]" />
 
-          <div className="absolute top-1/2 left-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--champagne)]/90 bg-[var(--bg-card)]/92 text-[var(--ink)] shadow-[0_8px_24px_rgba(22,20,19,0.22)] backdrop-blur-md transition-transform duration-200 group-hover:scale-105 group-focus-within:ring-2 group-focus-within:ring-[var(--accent)]">
+          <div
+            onPointerDown={handleHandlePointerDown}
+            className="touch-none absolute top-1/2 left-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--champagne)]/90 bg-[var(--bg-card)]/95 text-[var(--ink)] shadow-[0_8px_24px_rgba(22,20,19,0.22)] backdrop-blur-md transition-transform duration-200 group-hover:scale-105 group-focus-within:ring-2 group-focus-within:ring-[var(--accent)]"
+          >
             <ChevronLeft className="h-3.5 w-3.5 -mr-0.5" strokeWidth={1.75} />
             <ChevronRight className="h-3.5 w-3.5 -ml-0.5" strokeWidth={1.75} />
           </div>
         </div>
 
-        {/* Метки ДО / ПОСЛЕ в нижних углах */}
-        <div className="pointer-events-none absolute inset-x-4 bottom-4 z-10 flex items-center justify-between">
-          <span className="rounded-sm border border-white/25 bg-[#161413]/60 px-3 py-1 text-[10px] font-medium tracking-[0.2em] text-[var(--bg-card)] uppercase backdrop-blur-md">
+        {/* Метки ДО / ПОСЛЕ */}
+        <div className="pointer-events-none absolute inset-x-3.5 bottom-3.5 z-10 flex items-center justify-between">
+          <span className="rounded-sm border border-white/25 bg-[#161413]/65 px-2.5 py-1 text-[10px] font-medium tracking-[0.18em] text-[var(--bg-card)] uppercase backdrop-blur-md">
             {beforeAfter.beforeLabel}
           </span>
-          <span className="rounded-sm border border-[var(--champagne)]/40 bg-[#161413]/60 px-3 py-1 text-[10px] font-medium tracking-[0.2em] text-[var(--bg-card)] uppercase backdrop-blur-md">
+          <span className="rounded-sm border border-[var(--champagne)]/40 bg-[#161413]/65 px-2.5 py-1 text-[10px] font-medium tracking-[0.18em] text-[var(--bg-card)] uppercase backdrop-blur-md">
             {beforeAfter.afterLabel}
           </span>
         </div>

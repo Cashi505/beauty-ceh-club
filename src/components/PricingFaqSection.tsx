@@ -35,36 +35,36 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
   return (
     <section
       id="pricing"
-      className="relative border-t border-[var(--border)] bg-linen py-18 sm:py-24 lg:py-32"
+      className="relative border-t border-[var(--border)] bg-linen py-12 sm:py-18 lg:py-26"
     >
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-8 xl:gap-10">
-          {/* Левая колонка: редакционный заголовок и условия участия */}
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-10 xl:px-12">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-8 xl:gap-10">
+          {/* Левая колонка: условия участия */}
           <div className="text-center lg:col-span-3 lg:text-left">
             <MaskReveal distance={14} duration={0.6}>
-              <p className="mb-3 font-body text-[11px] font-medium tracking-[0.2em] text-accent uppercase">
-                08 // {tariffsSection.eyebrow}
+              <p className="mb-2.5 font-body text-[11px] font-medium tracking-[0.2em] text-accent uppercase">
+                09 // {tariffsSection.eyebrow}
               </p>
             </MaskReveal>
 
-            <MaskReveal delay={0.08} distance={26} duration={0.8}>
-              <h2 className="font-display text-[clamp(2.2rem,3.4vw,3.25rem)] leading-[0.96] font-light tracking-[-0.015em] text-ink uppercase">
+            <MaskReveal delay={0.06} distance={22} duration={0.75}>
+              <h2 className="font-display text-[clamp(2rem,3.4vw,3.15rem)] leading-[0.96] font-light tracking-[-0.015em] text-ink uppercase">
                 {tariffsSection.title}
               </h2>
             </MaskReveal>
 
-            <MaskReveal delay={0.14} distance={18} duration={0.7}>
-              <p className="mx-auto mt-5 max-w-md font-body text-sm leading-relaxed text-ink lg:mx-0">
+            <MaskReveal delay={0.12} distance={16} duration={0.65}>
+              <p className="mx-auto mt-4 max-w-md font-body text-sm leading-relaxed text-ink lg:mx-0">
                 {tariffsSection.subtitle}
               </p>
-              <p className="mx-auto mt-3 max-w-md font-body text-xs leading-relaxed text-ink-muted lg:mx-0">
+              <p className="mx-auto mt-2.5 max-w-md font-body text-xs leading-relaxed text-ink-muted lg:mx-0">
                 {tariffsSection.note}
               </p>
             </MaskReveal>
           </div>
 
-          {/* Центральная колонка: 2 скульптурных тарифа */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-5">
+          {/* Центральная колонка: 2 выровненных тарифа */}
+          <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:col-span-5">
             {tariffs.map((tariff) => {
               const isFeatured = Boolean(tariff.featured);
 
@@ -72,7 +72,7 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
                 return (
                   <article
                     key={tariff.id}
-                    className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#7D1935]/45 bg-[#161413] p-6 text-[#FCFBF9] sm:p-7"
+                    className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#7D1935]/45 bg-[#161413] p-5 text-[#FCFBF9] sm:p-6"
                   >
                     <div
                       aria-hidden="true"
@@ -81,13 +81,13 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
 
                     <div className="relative z-10">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-body text-[11px] font-medium tracking-[0.16em] text-[#DFC7B2] uppercase">
+                        <span className="font-body text-[11px] font-medium tracking-[0.14em] text-[#DFC7B2] uppercase">
                           {tariff.badge}
                         </span>
                         {tariff.savingsBadge && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-champagne px-3 py-1 font-body text-[11px] font-semibold text-[#161413]">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-champagne px-2.5 py-0.5 font-body text-[11px] font-semibold whitespace-nowrap text-[#161413]">
                             <Sparkles
-                              className="h-3 w-3 text-accent"
+                              className="h-3 w-3 shrink-0 text-accent"
                               strokeWidth={1.75}
                               aria-hidden="true"
                             />
@@ -96,12 +96,12 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
                         )}
                       </div>
 
-                      <h3 className="mt-4 font-display text-3xl font-normal tracking-tight text-[#FCFBF9]">
+                      <h3 className="mt-3.5 font-display text-3xl font-normal tracking-tight text-[#FCFBF9]">
                         {tariff.name}
                       </h3>
 
-                      <div className="mt-4 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 border-b border-white/15 pb-5">
-                        <span className="font-display text-[2.35rem] leading-none font-light whitespace-nowrap text-[#FCFBF9] sm:text-[2.55rem] xl:text-[2.75rem]">
+                      <div className="mt-3.5 flex flex-wrap items-baseline gap-x-2 gap-y-1 border-b border-white/15 pb-4">
+                        <span className="font-display text-[2.25rem] leading-none font-light whitespace-nowrap text-[#FCFBF9] sm:text-[2.45rem]">
                           {tariff.price}
                         </span>
                         <span className="font-body text-xs text-[#DFC7B2]">
@@ -110,20 +110,20 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
                       </div>
 
                       {tariff.perMonth && (
-                        <p className="mt-3 font-body text-xs font-medium tracking-[0.06em] text-[#DFC7B2] uppercase">
+                        <p className="mt-3 font-body text-xs font-medium tracking-[0.06em] whitespace-nowrap text-[#DFC7B2] uppercase">
                           {tariff.perMonth}
                         </p>
                       )}
 
-                      <p className="mt-3 font-body text-xs leading-relaxed text-[#FCFBF9]/78 sm:text-sm">
+                      <p className="mt-2.5 font-body text-xs leading-relaxed text-[#FCFBF9]/82 sm:text-sm">
                         {tariff.description}
                       </p>
 
-                      <ul className="mt-5 space-y-2.5">
+                      <ul className="mt-4 space-y-2">
                         {tariff.features.map((feature) => (
                           <li
                             key={feature}
-                            className="flex items-start gap-2.5 font-body text-xs leading-relaxed text-[#FCFBF9]/90 sm:text-[13px]"
+                            className="flex items-start gap-2.5 font-body text-xs leading-relaxed text-[#FCFBF9]/92 sm:text-[13px]"
                           >
                             <Check
                               className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#DFC7B2]"
@@ -136,12 +136,12 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
                       </ul>
                     </div>
 
-                    <div className="relative z-10 mt-7 pt-2">
+                    <div className="relative z-10 mt-6 pt-2">
                       <SheenButton
                         variant="primary"
                         size="md"
                         onClick={() => handleSelectTariff(tariff.id)}
-                        className="w-full"
+                        className="w-full px-4 whitespace-nowrap"
                       >
                         {tariff.ctaLabel}
                       </SheenButton>
@@ -153,19 +153,19 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
               return (
                 <article
                   key={tariff.id}
-                  className="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-card p-6 text-ink sm:p-7"
+                  className="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-card p-5 text-ink sm:p-6"
                 >
                   <div>
-                    <span className="font-body text-[11px] font-medium tracking-[0.16em] text-ink-muted uppercase">
+                    <span className="font-body text-[11px] font-medium tracking-[0.14em] text-ink-muted uppercase">
                       {tariff.badge}
                     </span>
 
-                    <h3 className="mt-4 font-display text-3xl font-normal tracking-tight text-ink">
+                    <h3 className="mt-3.5 font-display text-3xl font-normal tracking-tight text-ink">
                       {tariff.name}
                     </h3>
 
-                    <div className="mt-4 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 border-b border-[var(--border)] pb-5">
-                      <span className="font-display text-[2.35rem] leading-none font-light whitespace-nowrap text-ink sm:text-[2.55rem] xl:text-[2.75rem]">
+                    <div className="mt-3.5 flex flex-wrap items-baseline gap-x-2 gap-y-1 border-b border-[var(--border)] pb-4">
+                      <span className="font-display text-[2.25rem] leading-none font-light whitespace-nowrap text-ink sm:text-[2.45rem]">
                         {tariff.price}
                       </span>
                       <span className="font-body text-xs text-ink-muted">
@@ -173,11 +173,11 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
                       </span>
                     </div>
 
-                    <p className="mt-4 font-body text-xs leading-relaxed text-ink-muted sm:text-sm">
+                    <p className="mt-3.5 font-body text-xs leading-relaxed text-ink-muted sm:text-sm">
                       {tariff.description}
                     </p>
 
-                    <ul className="mt-5 space-y-2.5">
+                    <ul className="mt-4 space-y-2">
                       {tariff.features.map((feature) => (
                         <li
                           key={feature}
@@ -194,11 +194,11 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
                     </ul>
                   </div>
 
-                  <div className="mt-7 pt-2">
+                  <div className="mt-6 pt-2">
                     <button
                       type="button"
                       onClick={() => handleSelectTariff(tariff.id)}
-                      className="inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center rounded-full bg-ink px-7 py-3 font-body text-xs font-medium tracking-[0.06em] text-card uppercase transition-colors duration-300 hover:bg-[#2A2624] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:text-sm"
+                      className="inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center rounded-full bg-ink px-6 py-3 font-body text-xs font-medium tracking-[0.06em] text-card uppercase transition-colors duration-300 hover:bg-[#2A2624] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:text-sm"
                     >
                       {tariff.ctaLabel}
                     </button>
@@ -208,18 +208,18 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
             })}
           </div>
 
-          {/* Правая колонка: доступный аккордеон FAQ */}
+          {/* Правая колонка: FAQ */}
           <div className="lg:col-span-4">
-            <div className="mb-5 text-center lg:text-left">
-              <p className="font-body text-[11px] font-medium tracking-[0.2em] text-ink-muted uppercase">
+            <div className="mb-4 text-center lg:text-left">
+              <p className="font-body text-[11px] font-medium tracking-[0.18em] text-ink-muted uppercase">
                 {faqSection.eyebrow}
               </p>
-              <h3 className="mt-2 font-display text-2xl leading-tight font-normal text-ink sm:text-3xl">
+              <h3 className="mt-1.5 font-display text-2xl leading-tight font-normal text-ink sm:text-3xl">
                 {faqSection.title}
               </h3>
             </div>
 
-            <div className="border-y border-[var(--border)] divide-y divide-[var(--border)]">
+            <div className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
               {faq.map((item) => {
                 const isOpen = openFaqId === item.id;
                 const panelId = `faq-panel-${item.id}`;
@@ -233,7 +233,7 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
                       aria-expanded={isOpen}
                       aria-controls={panelId}
                       onClick={() => handleToggleFaq(item.id)}
-                      className="flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                      className="flex w-full cursor-pointer items-center justify-between gap-3 py-3.5 text-left transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                     >
                       <span className="font-body text-sm font-medium leading-snug text-ink sm:text-[15px]">
                         {item.question}
@@ -269,10 +269,10 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
                               ? { opacity: 0 }
                               : { height: 0, opacity: 0 }
                           }
-                          transition={{ duration: 0.28, ease: ACCORDION_EASE }}
+                          transition={{ duration: 0.26, ease: ACCORDION_EASE }}
                           className="overflow-hidden"
                         >
-                          <p className="pb-4 font-body text-xs leading-relaxed text-ink-muted sm:text-sm">
+                          <p className="pb-3.5 font-body text-[13px] leading-relaxed text-ink-muted sm:text-sm">
                             {item.answer}
                           </p>
                         </motion.div>

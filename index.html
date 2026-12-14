@@ -9,6 +9,7 @@
       content="Закрытый клуб Анны Воробей для визажистов и мастеров по причёскам. Обучайся. Вдохновляйся. Расти."
     />
     <meta name="theme-color" content="#F7F4EF" />
+    <link rel="canonical" href="https://beauty-ceh-club.vercel.app/" />
 
     <!-- Open Graph -->
     <meta
@@ -20,7 +21,19 @@
       content="Закрытый клуб Анны Воробей для визажистов и мастеров по причёскам. Ежемесячные уроки, разборы работ, продвижение и сильное комьюнити."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://beauty-ceh-club.vercel.app/" />
+    <meta property="og:locale" content="ru_RU" />
     <meta property="og:image" content="https://beauty-ceh-club.vercel.app/images/hero-editorial.jpg" />
+
+    <!-- Preload LCP image -->
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      href="/images/hero-editorial-960w.webp"
+      imagesrcset="/images/hero-editorial-480w.webp 480w, /images/hero-editorial-960w.webp 768w"
+      imagesizes="(max-width: 639px) 92vw, (max-width: 1023px) 400px, 490px"
+    />
 
     <!-- Favicon -->
     <link
@@ -36,6 +49,33 @@
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600&subset=cyrillic,latin&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Structured Data (without invented ratings or reviews) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "name": "BEAUTY ЦЕХ CLUB",
+            "url": "https://beauty-ceh-club.vercel.app/",
+            "founder": {
+              "@type": "Person",
+              "name": "Анна Воробей"
+            },
+            "sameAs": [
+              "https://t.me/beauty_cex"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "name": "BEAUTY ЦЕХ CLUB",
+            "url": "https://beauty-ceh-club.vercel.app/",
+            "inLanguage": "ru"
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

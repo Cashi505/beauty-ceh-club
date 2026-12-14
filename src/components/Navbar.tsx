@@ -8,6 +8,7 @@ import { SheenButton } from './motion/SheenButton';
 
 export interface NavbarProps {
   onJoinClick: () => void;
+  onMobileMenuChange?: (isOpen: boolean) => void;
 }
 
 interface NavLinkItem {
@@ -20,9 +21,10 @@ const NAV_LINKS: NavLinkItem[] = [
   { label: 'Афиша', href: '#poster' },
   { label: 'Библиотека', href: '#library' },
   { label: 'Отзывы', href: '#reviews' },
+  { label: 'Тарифы', href: '#pricing' },
 ];
 
-export function Navbar({ onJoinClick }: NavbarProps) {
+export function Navbar({ onJoinClick, onMobileMenuChange }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const prefersReducedMotion = useReducedMotion();
@@ -38,7 +40,30 @@ export function Navbar({ onJoinClick }: NavbarProps) {
   }, []);
 
   useEffect(() => {
+    onMobileMenuChange?.(mobileOpen);
+  }, [mobileOpen, onMobileMenuChange]);
+
+  useEffect(() => {
+    return () => {
+      onMobileMenuChange?.(false);
+    };
+  }, [onMobileMenuChange]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) {
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  useEffect(() => {
     if (!mobileOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -47,7 +72,10 @@ export function Navbar({ onJoinClick }: NavbarProps) {
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [mobileOpen]);
 
   const handleNavClick = (href: string) => {
@@ -69,27 +97,27 @@ export function Navbar({ onJoinClick }: NavbarProps) {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-40 transition-all duration-500 ${
+      className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
         isScrolled || mobileOpen
-          ? 'border-b border-[var(--border)] bg-milk/90 py-3.5 backdrop-blur-md md:py-4'
-          : 'border-b border-transparent bg-transparent py-5 md:py-6'
+          ? 'border-b border-[var(--border)] bg-milk/95 py-3 backdrop-blur-md lg:py-3.5'
+          : 'border-b border-transparent bg-milk/75 py-3.5 backdrop-blur-sm lg:bg-transparent lg:py-5 lg:backdrop-blur-none'
       }`}
     >
-      <div className="mx-auto flex max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
+      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-8 lg:px-10 xl:px-12">
         <button
           type="button"
           onClick={handleLogoClick}
-          className="group inline-flex cursor-pointer items-center gap-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+          className="group inline-flex shrink-0 cursor-pointer items-center text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
           aria-label="Вернуться в начало страницы BEAUTY ЦЕХ CLUB"
         >
-          <span className="font-display text-lg font-medium tracking-[0.14em] text-ink uppercase transition-colors group-hover:text-accent sm:text-xl">
+          <span className="font-display text-[17px] font-medium tracking-[0.1em] whitespace-nowrap text-ink uppercase transition-colors group-hover:text-accent sm:text-xl sm:tracking-[0.14em]">
             {clubData.brand.title}
           </span>
         </button>
 
         <nav
           aria-label="Основная навигация"
-          className="hidden items-center gap-8 md:flex lg:gap-10"
+          className="hidden items-center gap-5 lg:flex xl:gap-8"
         >
           {NAV_LINKS.map((item) => (
             <a
@@ -99,20 +127,20 @@ export function Navbar({ onJoinClick }: NavbarProps) {
                 event.preventDefault();
                 handleNavClick(item.href);
               }}
-              className="relative py-1 font-body text-xs font-medium tracking-[0.12em] text-ink/80 uppercase transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+              className="relative py-1 font-body text-xs font-medium tracking-[0.11em] whitespace-nowrap text-ink/85 uppercase transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
             >
               {item.label}
             </a>
           ))}
         </nav>
 
-        <div className="flex items-center gap-3">
-          <div className="hidden md:block">
+        <div className="flex shrink-0 items-center gap-3">
+          <div className="hidden lg:block">
             <SheenButton
               variant="primary"
               size="sm"
               onClick={handleJoin}
-              className="px-6"
+              className="px-5 whitespace-nowrap xl:px-6"
             >
               {clubData.brand.ctaPrimary}
             </SheenButton>
@@ -124,7 +152,7 @@ export function Navbar({ onJoinClick }: NavbarProps) {
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={mobileOpen ? 'Закрыть меню навигации' : 'Открыть меню навигации'}
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-card/80 text-ink transition-colors hover:border-ink/30 md:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+            className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-card/90 text-ink transition-colors hover:border-ink/30 lg:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -138,12 +166,12 @@ export function Navbar({ onJoinClick }: NavbarProps) {
             initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, height: 0 }}
             animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, height: 'auto' }}
             exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden border-t border-[var(--border)] bg-milk/95 backdrop-blur-md md:hidden"
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden border-t border-[var(--border)] bg-milk/98 backdrop-blur-md lg:hidden"
           >
             <nav
               aria-label="Мобильное меню"
-              className="mx-auto flex max-w-[1440px] flex-col gap-1 px-5 py-6 sm:px-8"
+              className="mx-auto flex max-w-[1440px] flex-col gap-1 px-5 py-5 sm:px-8"
             >
               {NAV_LINKS.map((item) => (
                 <a
@@ -153,13 +181,13 @@ export function Navbar({ onJoinClick }: NavbarProps) {
                     event.preventDefault();
                     handleNavClick(item.href);
                   }}
-                  className="border-b border-[var(--border)] py-3.5 font-display text-2xl font-normal tracking-[0.04em] text-ink transition-colors hover:text-accent"
+                  className="border-b border-[var(--border)] py-3 font-display text-2xl font-normal tracking-[0.03em] text-ink transition-colors hover:text-accent"
                 >
                   {item.label}
                 </a>
               ))}
 
-              <div className="pt-5">
+              <div className="pt-4">
                 <SheenButton
                   variant="primary"
                   size="md"
