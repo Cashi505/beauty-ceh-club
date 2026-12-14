@@ -27,9 +27,9 @@ export interface BeforeAfterSliderProps {
  * 68% / 75% / 82% образа ПОСЛЕ и фокусная точка на лице попадала в кадр.
  */
 const TECHNIQUE_SPLIT_TARGETS: Record<string, number> = {
-  skin: 32,
-  liner: 25,
-  lips: 18,
+  skin: 30,
+  liner: 26,
+  lips: 22,
 };
 
 function clampPercent(value: number): number {
@@ -193,11 +193,11 @@ export function BeforeAfterSlider({
           className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#161413]/55 via-[#161413]/15 to-transparent"
         />
 
-        {/* Деликатный маркер активной техники на слое ПОСЛЕ */}
+        {/* Высококонтрастный редакционный маркер активной техники на слое ПОСЛЕ */}
         {activeTechnique && (
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 transition-all duration-500 ${
+            className={`pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-1/2 transition-all duration-500 ${
               hotspotVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-75'
             }`}
             style={{
@@ -205,10 +205,21 @@ export function BeforeAfterSlider({
               top: `${activeTechnique.hotspot.y}%`,
             }}
           >
-            <span className="relative flex h-6 w-6 items-center justify-center">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--champagne)]/60" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full border border-white bg-[var(--accent)] shadow-sm" />
-            </span>
+            <div className="relative flex items-center justify-center">
+              <span className="absolute inline-flex h-9 w-9 animate-ping rounded-full border border-white/80 bg-white/25" />
+              <span className="relative flex h-6 w-6 items-center justify-center rounded-full border border-white/85 bg-[#161413]/45 backdrop-blur-sm">
+                <span className="h-2.5 w-2.5 rounded-full border border-white bg-[var(--accent)] shadow-[0_0_8px_rgba(22,20,19,0.65)]" />
+              </span>
+              <span
+                className={`absolute top-1/2 -translate-y-1/2 rounded-sm border border-white/25 bg-[#161413]/85 px-2.5 py-1 font-body text-[10px] font-medium tracking-[0.06em] whitespace-nowrap text-[#FCFBF9] shadow-lg backdrop-blur-md ${
+                  activeTechnique.hotspot.x > 60
+                    ? 'right-8'
+                    : 'left-8'
+                }`}
+              >
+                {activeTechnique.label}
+              </span>
+            </div>
           </div>
         )}
 
@@ -238,12 +249,12 @@ export function BeforeAfterSlider({
           </div>
         </div>
 
-        {/* Пилюли ДО / ПОСЛЕ в нижних углах */}
+        {/* Метки ДО / ПОСЛЕ в нижних углах */}
         <div className="pointer-events-none absolute inset-x-4 bottom-4 z-10 flex items-center justify-between">
-          <span className="rounded-full border border-white/30 bg-[#161413]/45 px-3.5 py-1 text-[11px] font-medium tracking-[0.18em] text-[var(--bg-card)] uppercase backdrop-blur-md">
+          <span className="rounded-sm border border-white/25 bg-[#161413]/60 px-3 py-1 text-[10px] font-medium tracking-[0.2em] text-[var(--bg-card)] uppercase backdrop-blur-md">
             {beforeAfter.beforeLabel}
           </span>
-          <span className="rounded-full border border-[var(--champagne)]/45 bg-[#161413]/45 px-3.5 py-1 text-[11px] font-medium tracking-[0.18em] text-[var(--bg-card)] uppercase backdrop-blur-md">
+          <span className="rounded-sm border border-[var(--champagne)]/40 bg-[#161413]/60 px-3 py-1 text-[10px] font-medium tracking-[0.2em] text-[var(--bg-card)] uppercase backdrop-blur-md">
             {beforeAfter.afterLabel}
           </span>
         </div>
@@ -260,10 +271,10 @@ export function BeforeAfterSlider({
                   type="button"
                   onClick={() => handleTechniqueClick(technique)}
                   aria-pressed={isSelected}
-                  className={`rounded-full border px-4 py-2 text-xs tracking-[0.04em] transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                  className={`rounded-sm border px-4 py-2 text-xs font-medium tracking-[0.04em] transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
                     isSelected
                       ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--bg-card)]'
-                      : 'border-[var(--border)] bg-[var(--bg-card)] text-[var(--ink)] hover:border-[var(--ink)]/35'
+                      : 'border-[var(--ink)]/20 bg-[var(--bg-card)] text-[var(--ink)] hover:border-[var(--ink)]/45'
                   }`}
                 >
                   {technique.label}

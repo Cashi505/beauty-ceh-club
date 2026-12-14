@@ -40,7 +40,7 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-8 xl:gap-10">
           {/* Левая колонка: редакционный заголовок и условия участия */}
-          <div className="lg:col-span-3">
+          <div className="text-center lg:col-span-3 lg:text-left">
             <MaskReveal distance={14} duration={0.6}>
               <p className="mb-3 font-body text-[11px] font-medium tracking-[0.2em] text-accent uppercase">
                 08 // {tariffsSection.eyebrow}
@@ -54,10 +54,10 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
             </MaskReveal>
 
             <MaskReveal delay={0.14} distance={18} duration={0.7}>
-              <p className="mt-5 font-body text-sm leading-relaxed text-ink">
+              <p className="mx-auto mt-5 max-w-md font-body text-sm leading-relaxed text-ink lg:mx-0">
                 {tariffsSection.subtitle}
               </p>
-              <p className="mt-3 font-body text-xs leading-relaxed text-ink-muted">
+              <p className="mx-auto mt-3 max-w-md font-body text-xs leading-relaxed text-ink-muted lg:mx-0">
                 {tariffsSection.note}
               </p>
             </MaskReveal>
@@ -210,7 +210,7 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
 
           {/* Правая колонка: доступный аккордеон FAQ */}
           <div className="lg:col-span-4">
-            <div className="mb-5">
+            <div className="mb-5 text-center lg:text-left">
               <p className="font-body text-[11px] font-medium tracking-[0.2em] text-ink-muted uppercase">
                 {faqSection.eyebrow}
               </p>
@@ -283,7 +283,7 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
               })}
             </div>
 
-            <p className="mt-4 font-body text-xs leading-relaxed text-ink-muted">
+            <p className="mt-4 text-center font-body text-xs leading-relaxed text-ink-muted lg:text-left">
               {faqSection.subtitle.includes(telegram.personalHandle) ? (
                 <>
                   {faqSection.subtitle.split(telegram.personalHandle)[0]}

@@ -24,17 +24,19 @@ export function CommunitySection() {
         <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-14">
           {/* Левая колонка: редакционный заголовок и 4 ценности с тонкими разделителями */}
           <div className="lg:col-span-6">
-            <p className="text-[11px] font-medium tracking-[0.22em] text-[var(--ink-muted)] uppercase">
-              {community.eyebrow}
-            </p>
-            <MaskReveal className="mt-3">
-              <h2 className="font-display text-4xl leading-[1.02] font-normal tracking-[-0.015em] text-[var(--ink)] sm:text-5xl lg:text-[54px]">
-                {community.title}
-              </h2>
-            </MaskReveal>
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
-              {community.subtitle}
-            </p>
+            <div className="text-center lg:text-left">
+              <p className="text-[11px] font-medium tracking-[0.22em] text-[var(--ink-muted)] uppercase">
+                {community.eyebrow}
+              </p>
+              <MaskReveal className="mt-3">
+                <h2 className="font-display text-4xl leading-[1.02] font-normal tracking-[-0.015em] text-[var(--ink)] sm:text-5xl lg:text-[54px]">
+                  {community.title}
+                </h2>
+              </MaskReveal>
+              <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base lg:mx-0">
+                {community.subtitle}
+              </p>
+            </div>
 
             <div className="mt-10 border-b border-[var(--border)]">
               {community.pillars.map((pillar) => {

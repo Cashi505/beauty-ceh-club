@@ -32,7 +32,7 @@ export function PosterSection({ onJoinClick }: PosterSectionProps) {
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-8 xl:gap-10">
           {/* Left Sticky Editorial Column */}
-          <div className="lg:col-span-4 xl:col-span-3">
+          <div className="text-center lg:col-span-4 lg:text-left xl:col-span-3">
             <div className="lg:sticky lg:top-28">
               <MaskReveal distance={14} duration={0.6}>
                 <p className="mb-3 font-body text-[11px] font-medium tracking-[0.2em] text-accent uppercase">
@@ -50,12 +50,12 @@ export function PosterSection({ onJoinClick }: PosterSectionProps) {
                 <p className="mt-4 font-body text-sm font-medium text-ink">
                   Афиша: {clubData.posterSection.monthLabel}
                 </p>
-                <p className="mt-2 font-body text-sm leading-relaxed text-ink-muted">
+                <p className="mx-auto mt-2 max-w-md font-body text-sm leading-relaxed text-ink-muted lg:mx-0">
                   {clubData.posterSection.subtitle}
                 </p>
               </MaskReveal>
 
-              <MaskReveal delay={0.2} distance={16} duration={0.7} className="mt-7">
+              <MaskReveal delay={0.2} distance={16} duration={0.7} className="mt-7 flex justify-center lg:block">
                 <SheenButton
                   variant="primary"
                   size="md"
@@ -98,7 +98,7 @@ export function PosterSection({ onJoinClick }: PosterSectionProps) {
                         className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#161413]/35 via-transparent to-transparent"
                       />
 
-                      <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-card/92 px-3 py-1 font-body text-[11px] font-medium tracking-[0.06em] text-ink backdrop-blur-sm">
+                      <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-sm border border-[var(--border)] bg-card/94 px-2.5 py-1 font-body text-[11px] font-medium tracking-[0.06em] text-ink backdrop-blur-sm">
                         <Calendar className="h-3 w-3 text-accent" />
                         {eventItem.date}
                       </span>

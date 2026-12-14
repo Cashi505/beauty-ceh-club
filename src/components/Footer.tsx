@@ -38,7 +38,7 @@ export function Footer({ onJoinClick }: FooterProps) {
     <footer className="relative overflow-hidden border-t border-white/10 bg-[#161413] pt-18 pb-10 text-[#FCFBF9] sm:pt-24 sm:pb-12">
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         {/* Финальный редакционный призыв */}
-        <div className="grid grid-cols-1 items-end gap-8 border-b border-white/12 pb-14 lg:grid-cols-12 lg:pb-18">
+        <div className="grid grid-cols-1 items-end gap-8 border-b border-white/12 pb-14 text-center lg:grid-cols-12 lg:pb-18 lg:text-left">
           <div className="lg:col-span-8">
             <MaskReveal distance={14} duration={0.6}>
               <p className="mb-3 font-body text-[11px] font-medium tracking-[0.22em] text-[#DFC7B2] uppercase">
@@ -53,13 +53,13 @@ export function Footer({ onJoinClick }: FooterProps) {
             </MaskReveal>
 
             <MaskReveal delay={0.14} distance={18} duration={0.7}>
-              <p className="mt-4 max-w-xl font-body text-sm leading-relaxed text-[#FCFBF9]/72 sm:text-base">
+              <p className="mx-auto mt-4 max-w-xl font-body text-sm leading-relaxed text-[#FCFBF9]/72 sm:text-base lg:mx-0">
                 {footer.closingSubtitle}
               </p>
             </MaskReveal>
           </div>
 
-          <div className="flex lg:col-span-4 lg:justify-end">
+          <div className="flex justify-center lg:col-span-4 lg:justify-end">
             <SheenButton
               variant="primary"
               size="lg"
@@ -156,13 +156,13 @@ export function Footer({ onJoinClick }: FooterProps) {
           </div>
         </div>
 
-        {/* Монументальный вотермарк + копирайт */}
+        {/* Монументальный вотермарк + копирайт (помещается полностью на 390px и 1440px) */}
         <div className="border-t border-white/10 pt-8">
           <div
             aria-hidden="true"
             className="pointer-events-none select-none overflow-hidden text-center"
           >
-            <p className="font-display text-[clamp(2.6rem,10.5vw,9.5rem)] leading-[0.88] font-light tracking-[0.04em] text-[#FCFBF9]/[0.06] uppercase whitespace-nowrap">
+            <p className="font-display text-[clamp(1.6rem,7.8vw,7.8rem)] leading-[0.88] font-light tracking-[0.04em] text-[#FCFBF9]/[0.07] uppercase whitespace-nowrap">
               BEAUTY ЦЕХ CLUB
             </p>
           </div>

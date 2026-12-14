@@ -61,7 +61,7 @@ export function FounderSection() {
           </div>
 
           {/* Правая текстовая колонка: имя, роль, история, метрики и ссылка на Telegram */}
-          <div className="lg:col-span-6">
+          <div className="text-center lg:col-span-6 lg:text-left">
             <p className="text-[11px] font-medium tracking-[0.22em] text-[var(--ink-muted)] uppercase">
               {founder.eyebrow}
             </p>
@@ -76,13 +76,13 @@ export function FounderSection() {
               {founder.role}
             </p>
 
-            <div className="mt-6 space-y-4 text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
+            <div className="mt-6 space-y-4 text-left text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
               {founder.bio.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
 
-            <blockquote className="mt-7 border-l border-[var(--accent)]/45 pl-5 font-display text-xl leading-snug italic text-[var(--ink)] sm:text-2xl">
+            <blockquote className="mt-7 border-l border-[var(--accent)]/45 pl-5 text-left font-display text-xl leading-snug italic text-[var(--ink)] sm:text-2xl">
               «{founder.quote}»
             </blockquote>
 
@@ -107,7 +107,7 @@ export function FounderSection() {
               ))}
             </div>
 
-            <div className="mt-7 flex items-center justify-between gap-4">
+            <div className="mt-7 flex items-center justify-center gap-4 lg:justify-start">
               <a
                 href={telegram.channelUrl}
                 target="_blank"

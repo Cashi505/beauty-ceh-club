@@ -8,7 +8,7 @@
   --color-linen: #EDE8E0;
   --color-card: #FCFBF9;
   --color-ink: #161413;
-  --color-ink-muted: #5B534D;
+  --color-ink-muted: #4B443F;
   --color-accent: #7D1935;
   --color-accent-hover: #5E1127;
   --color-champagne: #DFC7B2;
@@ -19,7 +19,7 @@
   --bg-linen: #EDE8E0;
   --bg-card: #FCFBF9;
   --ink: #161413;
-  --ink-muted: #5B534D;
+  --ink-muted: #4B443F;
   --border: rgba(22, 20, 19, 0.10);
   --accent: #7D1935;
   --accent-hover: #5E1127;
@@ -57,6 +57,7 @@ body {
   background-color: var(--bg-milk);
   color: var(--ink);
   font-family: var(--font-body);
+  letter-spacing: -0.005em;
   overflow-x: clip;
 }
 

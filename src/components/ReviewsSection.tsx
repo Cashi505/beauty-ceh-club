@@ -154,7 +154,7 @@ export function ReviewsSection({
       className="relative border-t border-[var(--border)] bg-milk py-18 sm:py-24 lg:py-30"
     >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        <div className="flex flex-col justify-between gap-8 border-b border-[var(--border)] pb-8 lg:flex-row lg:items-end">
+        <div className="flex flex-col items-center justify-between gap-8 border-b border-[var(--border)] pb-8 text-center lg:flex-row lg:items-end lg:text-left">
           <div className="max-w-2xl">
             <MaskReveal distance={14} duration={0.6}>
               <p className="mb-3 font-body text-[11px] font-medium tracking-[0.2em] text-accent uppercase">
@@ -169,13 +169,13 @@ export function ReviewsSection({
             </MaskReveal>
 
             <MaskReveal delay={0.14} distance={18} duration={0.7}>
-              <p className="mt-4 max-w-xl font-body text-sm leading-relaxed text-ink-muted sm:text-base">
+              <p className="mx-auto mt-4 max-w-xl font-body text-sm leading-relaxed text-ink-muted sm:text-base lg:mx-0">
                 {reviewsSection.subtitle}
               </p>
             </MaskReveal>
           </div>
 
-          <div className="flex items-center justify-between gap-4 lg:justify-end">
+          <div className="flex flex-wrap items-center justify-center gap-4 lg:justify-end">
             <span className="font-body text-[11px] tracking-[0.16em] text-ink-muted uppercase">
               Живые отзывы дополняются
             </span>
@@ -297,7 +297,7 @@ export function ReviewsSection({
                       className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#161413]/75 via-[#161413]/15 to-transparent"
                     />
                     {item.resultNote && (
-                      <span className="absolute bottom-3.5 left-4 rounded-full border border-white/25 bg-[#161413]/60 px-3 py-1 font-body text-[11px] font-medium text-[#FCFBF9] backdrop-blur-md">
+                      <span className="absolute bottom-3.5 left-4 rounded-sm bg-[#161413]/70 px-3 py-1 font-body text-[11px] font-medium text-[#FCFBF9] backdrop-blur-md">
                         {item.resultNote}
                       </span>
                     )}
@@ -345,11 +345,11 @@ export function ReviewsSection({
                   />
 
                   <div className="relative z-10 flex items-center justify-between p-5">
-                    <span className="rounded-full border border-white/25 bg-[#161413]/55 px-3 py-1 font-body text-[10px] tracking-[0.16em] text-[#FCFBF9] uppercase backdrop-blur-md">
-                      Видеоотзыв
+                    <span className="rounded-sm bg-[#161413]/65 px-2.5 py-1 font-body text-[10px] tracking-[0.16em] text-[#FCFBF9] uppercase backdrop-blur-md">
+                      Видеоотзыв ученицы
                     </span>
                     {item.videoDuration && (
-                      <span className="rounded-full border border-white/25 bg-[#161413]/55 px-2.5 py-1 font-body text-[11px] font-medium text-[#DFC7B2] backdrop-blur-md">
+                      <span className="rounded-sm bg-[#161413]/65 px-2.5 py-1 font-body text-[11px] font-medium text-[#DFC7B2] backdrop-blur-md">
                         {item.videoDuration}
                       </span>
                     )}
@@ -444,26 +444,38 @@ export function ReviewsSection({
                   : ''}
               </p>
 
-              {activeVideoReview.image && (
-                <div className="relative mt-5 aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-linen">
-                  <img
-                    src={activeVideoReview.image}
-                    alt={activeVideoReview.imageAlt ?? activeVideoReview.author}
-                    className="h-full w-full object-cover object-top"
+              {activeVideoReview.videoUrl ? (
+                <div className="relative mt-5 aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-[#161413]">
+                  <video
+                    src={activeVideoReview.videoUrl}
+                    poster={activeVideoReview.image}
+                    controls
+                    playsInline
+                    className="h-full w-full object-cover"
                   />
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-[#161413]/35"
-                  />
-                  <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FCFBF9]/95 text-[#161413]">
-                      <Play className="ml-0.5 h-4 w-4 fill-[#161413]" />
-                    </span>
-                    <span className="mt-3 rounded-full border border-white/25 bg-[#161413]/70 px-3.5 py-1 font-body text-xs text-[#FCFBF9] backdrop-blur-md">
-                      Скоро загрузим оригинальный видеофайл от Анны Воробей
-                    </span>
-                  </div>
                 </div>
+              ) : (
+                activeVideoReview.image && (
+                  <div className="relative mt-5 aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-linen">
+                    <img
+                      src={activeVideoReview.image}
+                      alt={activeVideoReview.imageAlt ?? activeVideoReview.author}
+                      className="h-full w-full object-cover object-top"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-[#161413]/45"
+                    />
+                    <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
+                      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FCFBF9]/95 text-[#161413]">
+                        <Play className="ml-0.5 h-4 w-4 fill-[#161413]" />
+                      </span>
+                      <span className="mt-3 rounded-sm border border-white/25 bg-[#161413]/75 px-3.5 py-1.5 font-body text-xs text-[#FCFBF9] backdrop-blur-md">
+                        Слот для видеокружочка или ролика реальной ученицы от Анны
+                      </span>
+                    </div>
+                  </div>
+                )
               )}
 
               <blockquote className="mt-5 border-l-2 border-accent pl-4 font-body text-sm leading-relaxed text-ink sm:text-base">

@@ -39,7 +39,8 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
   });
 
   // 2.5D multi-plane scroll transforms
-  const watermarkX = useTransform(scrollYProgress, [0, 1], ['0%', '-6%']);
+  const watermarkX = useTransform(scrollYProgress, [0, 1], ['0%', '-2.5%']);
+  const watermarkY = useTransform(scrollYProgress, [0, 1], [0, -24]);
   const mainPortraitY = useTransform(scrollYProgress, [0, 1], [0, -28]);
   const floatingCardY = useTransform(scrollYProgress, [0, 1], [12, -56]);
 
@@ -91,14 +92,17 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
       onPointerLeave={handlePointerLeave}
       className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-milk pt-20 md:pt-22"
     >
-      {/* Monumental ghosted watermark drifting laterally on scroll */}
+      {/* Monumental ghosted watermark centered cleanly so "BEAUTY ЦЕХ" never clips */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-14 z-0 overflow-hidden select-none sm:top-16"
+        className="pointer-events-none absolute inset-x-0 top-16 z-0 overflow-hidden px-3 text-center select-none sm:top-16"
       >
         <motion.div
-          style={{ x: prefersReducedMotion ? 0 : watermarkX }}
-          className="text-center font-display text-[20vw] leading-[0.86] font-light tracking-[0.04em] whitespace-nowrap text-ink/[0.042] uppercase md:text-[13.5vw]"
+          style={{
+            x: prefersReducedMotion ? 0 : watermarkX,
+            y: prefersReducedMotion ? 0 : watermarkY,
+          }}
+          className="mx-auto max-w-[1440px] text-center font-display text-[11.2vw] leading-[0.88] font-light tracking-[0.03em] whitespace-nowrap text-ink/[0.048] uppercase sm:text-[10.8vw] lg:text-[10.4vw]"
         >
           {clubData.brand.watermark}
         </motion.div>
@@ -108,12 +112,12 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
       <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 items-center px-5 py-4 sm:px-8 lg:px-12 lg:py-5">
         <div className="grid w-full grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-10">
           {/* Left Column: Masthead Typography & Actions */}
-          <div className="order-1 lg:col-span-6 xl:col-span-6">
+          <div className="order-1 text-center lg:col-span-6 lg:text-left xl:col-span-6">
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: EDITORIAL_EASE }}
-              className="mb-4 flex items-center gap-3 md:mb-5"
+              className="mb-4 flex flex-wrap items-center justify-center gap-3 md:mb-5 lg:justify-start"
             >
               <span className="font-body text-[11px] font-medium tracking-[0.2em] whitespace-nowrap text-ink-muted uppercase">
                 // СЕЗОН 2026
@@ -129,7 +133,7 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.85, ease: EDITORIAL_EASE }}
-                className="font-display text-[clamp(2.85rem,5.4vw,5.5rem)] leading-[0.92] font-light tracking-[-0.02em] text-ink uppercase"
+                className="font-display text-[clamp(2.55rem,5.4vw,5.5rem)] leading-[0.92] font-light tracking-[-0.02em] text-ink uppercase"
               >
                 BEAUTY ЦЕХ
                 <span className="block font-normal italic tracking-[0.01em] text-accent">
@@ -142,7 +146,7 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
               initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.75, delay: 0.14, ease: EDITORIAL_EASE }}
-              className="mt-4 max-w-lg font-body text-sm leading-relaxed text-ink-muted sm:text-base md:mt-5 lg:text-[17px]"
+              className="mx-auto mt-4 max-w-lg font-body text-sm leading-relaxed text-ink-muted sm:text-base md:mt-5 lg:mx-0 lg:text-[17px]"
             >
               {clubData.brand.subtitle}
             </motion.p>
@@ -151,16 +155,21 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
               initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.75, delay: 0.24, ease: EDITORIAL_EASE }}
-              className="mt-6 flex flex-wrap items-center gap-5 md:mt-7 lg:gap-7"
+              className="mt-6 flex flex-col items-center gap-4 sm:flex-row sm:justify-center sm:gap-5 md:mt-7 lg:justify-start lg:gap-7"
             >
-              <SheenButton variant="primary" size="lg" onClick={handleJoin}>
+              <SheenButton
+                variant="primary"
+                size="lg"
+                onClick={handleJoin}
+                className="w-full sm:w-auto"
+              >
                 {clubData.brand.ctaPrimary}
               </SheenButton>
 
               <a
                 href="#poster"
                 onClick={handlePosterScroll}
-                className="group inline-flex items-center gap-1.5 font-body text-xs font-medium tracking-[0.14em] text-ink uppercase transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] sm:text-sm"
+                className="group inline-flex items-center justify-center gap-1.5 font-body text-xs font-medium tracking-[0.14em] text-ink uppercase transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] sm:text-sm"
               >
                 <span>{clubData.brand.ctaSecondary}</span>
                 <ArrowDownRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
@@ -202,10 +211,10 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
                 </motion.div>
               </motion.div>
 
-              {/* Floating Overlapping Accent Card (Scroll -> Pointer -> Entrance layers) */}
+              {/* Floating Overlapping Accent Card (Desktop only — zero overlap on mobile portrait) */}
               <motion.div
                 style={{ y: prefersReducedMotion ? 0 : floatingCardY }}
-                className="absolute -bottom-3 -left-2 z-20 w-[142px] sm:-left-8 sm:bottom-4 sm:w-[176px] lg:-left-14 lg:bottom-6 lg:w-[196px]"
+                className="hidden lg:block absolute z-20 lg:-left-14 lg:bottom-6 lg:w-[196px]"
               >
                 <motion.div
                   style={{
@@ -226,12 +235,17 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
                         className="h-full w-full object-cover object-top"
                       />
                     </div>
-                    <p className="mt-1.5 px-1 pb-0.5 font-body text-[10px] leading-tight tracking-[0.04em] text-ink-muted sm:text-[11px]">
+                    <p className="mt-1.5 px-1 pb-0.5 font-body text-[11px] leading-tight tracking-[0.04em] text-ink-muted">
                       {clubData.brand.heroFloatingCaption}
                     </p>
                   </motion.div>
                 </motion.div>
               </motion.div>
+
+              {/* Clean non-overlapping editorial note below portrait on Mobile/Tablet */}
+              <p className="mt-3 text-center font-body text-xs tracking-[0.06em] text-ink-muted lg:hidden">
+                {clubData.brand.heroFloatingCaption}
+              </p>
             </div>
           </div>
         </div>

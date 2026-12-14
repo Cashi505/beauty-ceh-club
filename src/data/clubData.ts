@@ -42,6 +42,8 @@ export interface ClubLesson {
   category: string;
   image: string;
   imageAlt: string;
+  /** Ссылка на короткое превью-видео урока (.mp4), если появится */
+  videoUrl?: string;
   techniques: string[];
   description: string;
 }
@@ -118,6 +120,8 @@ export interface ReviewItem {
   image?: string;
   imageAlt?: string;
   videoDuration?: string;
+  /** Ссылка на видеоотзыв (.mp4), когда Анна пришлёт реальные кружочки/ролики */
+  videoUrl?: string;
   /** Пометка для редактора: true означает демонстрационный макет до загрузки реального скрина/видео */
   isPlaceholder?: boolean;
 }
@@ -502,21 +506,21 @@ export const clubData: ClubData = {
         label: 'Дорогая сияющая кожа',
         detail:
           'Тонкое наслаивание увлажняющей базы и кремовой коррекции без эффекта маски и проваливания в поры.',
-        hotspot: { x: 42, y: 54 },
+        hotspot: { x: 65, y: 41 },
       },
       {
         id: 'liner',
         label: 'Графичная стрелка и лифтинг',
         detail:
           'Вытягивание височной зоны и чистая линия ресничного края, визуально раскрывающие взгляд.',
-        hotspot: { x: 56, y: 38 },
+        hotspot: { x: 72, y: 31 },
       },
       {
         id: 'lips',
         label: 'Стойкий глянец и объём губ',
         detail:
           'Мягкая расстушёвка контура с влажным бликом в центре, который держится весь вечер.',
-        hotspot: { x: 50, y: 69 },
+        hotspot: { x: 47, y: 47 },
       },
     ],
   },
@@ -639,18 +643,18 @@ export const clubData: ClubData = {
       imageAlt: 'Результат участницы клуба: чистый макияж и укладка',
       isPlaceholder: true,
     },
-    // Placeholder: замените на превью видео-отзыва с ссылкой или плеером
+    // Placeholder: замените на видео-кружочек или ролик реальной ученицы
     {
       id: 'rev-3',
       type: 'video',
       author: 'Дарья С.',
-      role: 'Мастер по причёскам и макияжу',
+      role: 'Участница клуба (пример видеоотзыва)',
       city: 'Казань',
       quote:
         'Чат в Телеграме заменил мне кучу разрозненных курсов. Любой вопрос по косметичке или сложным волосам решается за 10 минут.',
       videoDuration: '01:24',
-      image: '/images/look-bridal-1.jpg',
-      imageAlt: 'Видео-отзыв Дарьи об участии в BEAUTY ЦЕХ CLUB',
+      image: '/images/backstage-light.jpg',
+      imageAlt: 'Макет карточки видеоотзыва ученицы о практике в клубе',
       isPlaceholder: true,
     },
     // Placeholder: замените на фото работы участницы
@@ -667,18 +671,18 @@ export const clubData: ClubData = {
       imageAlt: 'Бронзовый образ участницы клуба для портфолио',
       isPlaceholder: true,
     },
-    // Placeholder: замените на превью второго видео-отзыва
+    // Placeholder: замените на второй видео-кружочек или ролик ученицы
     {
       id: 'rev-5',
       type: 'video',
       author: 'София Л.',
-      role: 'Визажист',
+      role: 'Участница клуба (пример видеоотзыва)',
       city: 'Дубай',
       quote:
         'Обожаю разборы работ в конце месяца. Анна всегда находит те самые два миллиметра в тушёвке или ракурсе, которые меняют всё впечатление от кадра.',
       videoDuration: '00:58',
-      image: '/images/look-creative-2.jpg',
-      imageAlt: 'Видео-отзыв Софии о разборах работ в клубе',
+      image: '/images/look-smoky-1.jpg',
+      imageAlt: 'Макет карточки видеоотзыва участницы о разборах работ',
       isPlaceholder: true,
     },
   ],

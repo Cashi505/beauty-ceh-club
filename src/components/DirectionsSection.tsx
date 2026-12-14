@@ -23,7 +23,7 @@ export function DirectionsSection({ onDirectionSelect }: DirectionsSectionProps)
       className="relative bg-milk py-16 sm:py-22 lg:py-28"
     >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        <div className="mb-10 flex flex-col justify-between gap-5 border-b border-[var(--border)] pb-8 lg:mb-12 lg:flex-row lg:items-end">
+        <div className="mb-10 flex flex-col items-center justify-between gap-5 border-b border-[var(--border)] pb-8 text-center lg:mb-12 lg:flex-row lg:items-end lg:text-left">
           <div className="max-w-2xl">
             <MaskReveal distance={16} duration={0.65}>
               <p className="mb-3 font-body text-[11px] font-medium tracking-[0.2em] text-accent uppercase">
@@ -56,7 +56,7 @@ export function DirectionsSection({ onDirectionSelect }: DirectionsSectionProps)
                 type="button"
                 onClick={() => handleCardToggle(item)}
                 aria-expanded={isActive}
-                className="group relative aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-xl border border-[var(--border)] bg-linen text-left transition-colors duration-300 hover:border-ink/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] md:aspect-[2/3]"
+                className="group relative aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-xl border border-[var(--border)] bg-linen text-left transition-colors duration-300 hover:border-ink/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] md:aspect-[2/3] xl:min-h-[390px]"
               >
                 <ParallaxFrame
                   className="h-full w-full"
@@ -76,24 +76,24 @@ export function DirectionsSection({ onDirectionSelect }: DirectionsSectionProps)
                   aria-hidden="true"
                   className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
                     isActive
-                      ? 'bg-gradient-to-t from-[#161413]/92 via-[#161413]/45 to-[#161413]/15'
-                      : 'bg-gradient-to-t from-[#161413]/85 via-[#161413]/25 to-transparent group-hover:from-[#161413]/92 group-hover:via-[#161413]/45'
+                      ? 'bg-gradient-to-t from-[#161413]/95 via-[#161413]/68 to-[#161413]/35'
+                      : 'bg-gradient-to-t from-[#161413]/88 via-[#161413]/25 to-[#161413]/30 group-hover:from-[#161413]/95 group-hover:via-[#161413]/72'
                   }`}
                 />
 
-                {/* Top Editorial Index & Tag */}
+                {/* Top Clean Editorial Index & Category (without dated glossy bubbles) */}
                 <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2 sm:inset-x-4 sm:top-4">
-                  <span className="font-body text-[10px] font-medium tracking-[0.18em] text-[#FCFBF9]/85">
+                  <span className="font-body text-[10px] font-medium tracking-[0.2em] text-[#FCFBF9]/90">
                     {orderNumber}
                   </span>
-                  <span className="rounded-full border border-[#FCFBF9]/25 bg-[#161413]/35 px-2.5 py-0.5 font-body text-[10px] tracking-[0.1em] text-[#FCFBF9] backdrop-blur-sm">
+                  <span className="font-body text-[10px] font-medium tracking-[0.18em] text-[#DFC7B2] uppercase">
                     {item.tag}
                   </span>
                 </div>
 
-                {/* Bottom Title + Hover/Tap Reveal Description */}
-                <div className="absolute inset-x-3 bottom-3 z-10 sm:inset-x-4 sm:bottom-4">
-                  <h3 className="font-display text-xl leading-tight font-normal text-[#FCFBF9] sm:text-2xl">
+                {/* Bottom Title + Readable 14px Hover/Tap Description */}
+                <div className="absolute inset-x-3 bottom-3.5 z-10 sm:inset-x-4 sm:bottom-4">
+                  <h3 className="font-display text-2xl leading-tight font-normal text-[#FCFBF9] sm:text-[26px]">
                     {item.title}
                   </h3>
 
@@ -105,7 +105,7 @@ export function DirectionsSection({ onDirectionSelect }: DirectionsSectionProps)
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <p className="pt-2 font-body text-xs leading-snug text-[#FCFBF9]/88">
+                      <p className="pt-2.5 font-body text-[13px] leading-[1.45] font-normal text-[#FCFBF9]/95 sm:text-[14px]">
                         {item.description}
                       </p>
                     </div>
