@@ -92,24 +92,24 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
       onPointerLeave={handlePointerLeave}
       className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-milk pt-20 md:pt-22"
     >
-      {/* Monumental ghosted watermark centered cleanly so "BEAUTY ЦЕХ" never clips */}
+      {/* Monumental ghosted watermark above the grid — visible & never behind the portrait */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-16 z-0 overflow-hidden px-3 text-center select-none sm:top-16"
+        className="pointer-events-none absolute inset-x-0 top-18 z-0 overflow-hidden px-4 text-center select-none sm:top-18 lg:top-20"
       >
         <motion.div
           style={{
             x: prefersReducedMotion ? 0 : watermarkX,
             y: prefersReducedMotion ? 0 : watermarkY,
           }}
-          className="mx-auto max-w-[1440px] text-center font-display text-[11.2vw] leading-[0.88] font-light tracking-[0.03em] whitespace-nowrap text-ink/[0.048] uppercase sm:text-[10.8vw] lg:text-[10.4vw]"
+          className="mx-auto max-w-[1440px] text-center font-display text-[11vw] leading-[0.9] font-light tracking-[0.04em] whitespace-nowrap text-ink/[0.085] uppercase sm:text-[8.5vw] lg:text-[6.8vw]"
         >
           {clubData.brand.watermark}
         </motion.div>
       </div>
 
       {/* Main Editorial Cover Grid */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 items-center px-5 py-4 sm:px-8 lg:px-12 lg:py-5">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 items-center px-5 pt-14 pb-4 sm:px-8 sm:pt-18 lg:px-12 lg:pt-22 lg:pb-5">
         <div className="grid w-full grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-10">
           {/* Left Column: Masthead Typography & Actions */}
           <div className="order-1 text-center lg:col-span-6 lg:text-left xl:col-span-6">

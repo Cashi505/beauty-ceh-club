@@ -193,7 +193,7 @@ export function BeforeAfterSlider({
           className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#161413]/55 via-[#161413]/15 to-transparent"
         />
 
-        {/* Высококонтрастный редакционный маркер активной техники на слое ПОСЛЕ */}
+        {/* Аккуратный ювелирный маркер активной техники на слое ПОСЛЕ */}
         {activeTechnique && (
           <div
             aria-hidden="true"
@@ -206,15 +206,13 @@ export function BeforeAfterSlider({
             }}
           >
             <div className="relative flex items-center justify-center">
-              <span className="absolute inline-flex h-9 w-9 animate-ping rounded-full border border-white/80 bg-white/25" />
-              <span className="relative flex h-6 w-6 items-center justify-center rounded-full border border-white/85 bg-[#161413]/45 backdrop-blur-sm">
-                <span className="h-2.5 w-2.5 rounded-full border border-white bg-[var(--accent)] shadow-[0_0_8px_rgba(22,20,19,0.65)]" />
-              </span>
+              <span className="absolute inline-flex h-6 w-6 animate-ping rounded-full border border-white/80 bg-white/20" />
+              <span className="relative h-3.5 w-3.5 rounded-full border-2 border-white bg-[var(--accent)] shadow-[0_2px_10px_rgba(22,20,19,0.55)]" />
               <span
-                className={`absolute top-1/2 -translate-y-1/2 rounded-sm border border-white/25 bg-[#161413]/85 px-2.5 py-1 font-body text-[10px] font-medium tracking-[0.06em] whitespace-nowrap text-[#FCFBF9] shadow-lg backdrop-blur-md ${
+                className={`absolute top-1/2 -translate-y-1/2 rounded-sm border border-white/20 bg-[#161413]/82 px-2 py-0.5 font-body text-[10px] font-medium tracking-[0.04em] whitespace-nowrap text-[#FCFBF9] shadow-md backdrop-blur-md ${
                   activeTechnique.hotspot.x > 60
-                    ? 'right-8'
-                    : 'left-8'
+                    ? 'right-5'
+                    : 'left-5'
                 }`}
               >
                 {activeTechnique.label}
