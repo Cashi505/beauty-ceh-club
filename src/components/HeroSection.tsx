@@ -1,0 +1,266 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
+import { ArrowDownRight } from 'lucide-react';
+import { clubData } from '../data/clubData';
+import { scrollToTarget } from '../lib/useLenis';
+import { trackEvent } from '../lib/analytics';
+import { SheenButton } from './motion/SheenButton';
+
+export interface HeroSectionProps {
+  onJoinClick: () => void;
+}
+
+const EDITORIAL_EASE = [0.22, 1, 0.36, 1] as const;
+
+export function HeroSection({ onJoinClick }: HeroSectionProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const [hasFinePointer, setHasFinePointer] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const media = window.matchMedia('(pointer: fine)');
+    const update = () => setHasFinePointer(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+
+  // 2.5D multi-plane scroll transforms
+  const watermarkX = useTransform(scrollYProgress, [0, 1], ['2%', '-10%']);
+  const mainPortraitY = useTransform(scrollYProgress, [0, 1], [0, -28]);
+  const floatingCardY = useTransform(scrollYProgress, [0, 1], [12, -56]);
+
+  // Subtle pointer parallax (desktop fine pointer only)
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const smoothPointerX = useSpring(pointerX, { stiffness: 120, damping: 24, mass: 0.6 });
+  const smoothPointerY = useSpring(pointerY, { stiffness: 120, damping: 24, mass: 0.6 });
+
+  const mainPointerX = useTransform(smoothPointerX, [-1, 1], [-6, 6]);
+  const mainPointerY = useTransform(smoothPointerY, [-1, 1], [-4, 4]);
+  const floatPointerX = useTransform(smoothPointerX, [-1, 1], [14, -14]);
+  const floatPointerY = useTransform(smoothPointerY, [-1, 1], [10, -10]);
+
+  const enablePointerParallax = hasFinePointer && !prefersReducedMotion;
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLElement>) => {
+    if (!enablePointerParallax || !sectionRef.current) return;
+    const rect = sectionRef.current.getBoundingClientRect();
+    const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
+    pointerX.set(nx);
+    pointerY.set(ny);
+  };
+
+  const handlePointerLeave = () => {
+    if (!enablePointerParallax) return;
+    pointerX.set(0);
+    pointerY.set(0);
+  };
+
+  const handleJoin = () => {
+    trackEvent('hero_join_click');
+    onJoinClick();
+  };
+
+  const handlePosterScroll = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    trackEvent('hero_poster_anchor_click');
+    scrollToTarget('#poster');
+  };
+
+  const tickerSequence = clubData.brand.tickerItems.join('  ·  ');
+
+  return (
+    <section
+      ref={sectionRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-milk pt-20 md:pt-22"
+    >
+      {/* Monumental ghosted watermark drifting laterally on scroll */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-14 z-0 overflow-hidden select-none sm:top-16"
+      >
+        <motion.div
+          style={{ x: prefersReducedMotion ? 0 : watermarkX }}
+          className="font-display text-[22vw] leading-[0.86] font-light tracking-[0.04em] whitespace-nowrap text-ink/[0.042] uppercase md:text-[17vw]"
+        >
+          {clubData.brand.watermark}
+        </motion.div>
+      </div>
+
+      {/* Main Editorial Cover Grid */}
+      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 items-center px-5 py-4 sm:px-8 lg:px-12 lg:py-5">
+        <div className="grid w-full grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-10">
+          {/* Left Column: Masthead Typography & Actions */}
+          <div className="order-1 lg:col-span-6 xl:col-span-6">
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, ease: EDITORIAL_EASE }}
+              className="mb-4 flex items-center gap-3 md:mb-5"
+            >
+              <span className="font-body text-[11px] font-medium tracking-[0.2em] text-ink-muted uppercase">
+                // СЕЗОН 2026
+              </span>
+              <span className="h-px w-8 bg-ink/20" aria-hidden="true" />
+              <span className="font-body text-[11px] tracking-[0.14em] text-ink-muted uppercase">
+                {clubData.brand.eyebrow}
+              </span>
+            </motion.div>
+
+            <motion.h1
+              initial={
+                prefersReducedMotion
+                  ? false
+                  : { y: 28, clipPath: 'inset(0% 0% 100% 0%)' }
+              }
+              animate={{ y: 0, clipPath: 'inset(0% 0% 0% 0%)' }}
+              transition={{ duration: 0.85, ease: EDITORIAL_EASE }}
+              className="font-display text-[clamp(2.85rem,5.4vw,5.5rem)] leading-[0.92] font-light tracking-[-0.02em] text-ink uppercase"
+            >
+              BEAUTY ЦЕХ
+              <span className="block font-normal italic tracking-[0.01em] text-accent">
+                CLUB
+              </span>
+            </motion.h1>
+
+            <motion.p
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.75, delay: 0.14, ease: EDITORIAL_EASE }}
+              className="mt-4 max-w-lg font-body text-sm leading-relaxed text-ink-muted sm:text-base md:mt-5 lg:text-[17px]"
+            >
+              {clubData.brand.subtitle}
+            </motion.p>
+
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.75, delay: 0.24, ease: EDITORIAL_EASE }}
+              className="mt-6 flex flex-wrap items-center gap-5 md:mt-7 lg:gap-7"
+            >
+              <SheenButton variant="primary" size="lg" onClick={handleJoin}>
+                {clubData.brand.ctaPrimary}
+              </SheenButton>
+
+              <a
+                href="#poster"
+                onClick={handlePosterScroll}
+                className="group inline-flex items-center gap-1.5 font-body text-xs font-medium tracking-[0.14em] text-ink uppercase transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] sm:text-sm"
+              >
+                <span>Афиша декабря</span>
+                <ArrowDownRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+              </a>
+            </motion.div>
+          </div>
+
+          {/* Right/Center Visual Stage: Multi-Plane 2.5D Composition */}
+          <div className="relative order-2 flex justify-center lg:col-span-6 lg:justify-end xl:col-span-6">
+            <div className="relative w-full max-w-[360px] sm:max-w-[410px] lg:max-w-[440px] xl:max-w-[470px]">
+              {/* Primary Tall Editorial Portrait */}
+              <motion.div
+                style={{
+                  y: prefersReducedMotion ? 0 : mainPortraitY,
+                  x: enablePointerParallax ? mainPointerX : 0,
+                  translateY: enablePointerParallax ? mainPointerY : 0,
+                }}
+                initial={
+                  prefersReducedMotion
+                    ? false
+                    : { clipPath: 'inset(100% 0% 0% 0%)', scale: 1.04 }
+                }
+                animate={{ clipPath: 'inset(0% 0% 0% 0%)', scale: 1 }}
+                transition={{ duration: 0.95, ease: EDITORIAL_EASE }}
+                className="relative h-[44vh] min-h-[320px] max-h-[590px] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-linen sm:h-[48vh] lg:h-[clamp(410px,63vh,600px)]"
+              >
+                <img
+                  src={clubData.brand.heroImage}
+                  alt={clubData.brand.heroImageAlt}
+                  className="h-full w-full object-cover object-top"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#161413]/20 via-transparent to-transparent"
+                />
+              </motion.div>
+
+              {/* Floating Overlapping Accent Card (Distinct Scroll + Pointer Plane) */}
+              <motion.div
+                style={{
+                  y: prefersReducedMotion ? 0 : floatingCardY,
+                  x: enablePointerParallax ? floatPointerX : 0,
+                  translateY: enablePointerParallax ? floatPointerY : 0,
+                }}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.85, delay: 0.25, ease: EDITORIAL_EASE }}
+                className="absolute -bottom-3 -left-2 z-20 w-[142px] overflow-hidden rounded-lg border border-[var(--border)] bg-card p-1.5 shadow-[0_20px_45px_rgba(22,20,19,0.12)] sm:-left-8 sm:bottom-4 sm:w-[176px] lg:-left-14 lg:bottom-6 lg:w-[196px]"
+              >
+                <div className="aspect-[3/4] w-full overflow-hidden rounded-[4px] bg-linen">
+                  <img
+                    src={clubData.brand.heroFloatingImage}
+                    alt={clubData.brand.heroFloatingImageAlt}
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
+                <p className="mt-1.5 px-1 pb-0.5 font-body text-[10px] leading-tight tracking-[0.04em] text-ink-muted sm:text-[11px]">
+                  {clubData.brand.heroFloatingCaption}
+                </p>
+              </motion.div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Lookbook Ticker Strip */}
+      <div className="relative z-10 w-full border-y border-[var(--border)] bg-linen/60 py-2.5 sm:py-3">
+        <div className="overflow-hidden whitespace-nowrap">
+          <motion.div
+            animate={
+              prefersReducedMotion
+                ? undefined
+                : { x: ['0%', '-50%'] }
+            }
+            transition={
+              prefersReducedMotion
+                ? undefined
+                : {
+                    repeat: Infinity,
+                    repeatType: 'loop',
+                    duration: 28,
+                    ease: 'linear',
+                  }
+            }
+            className="inline-flex w-max items-center"
+          >
+            <span className="pr-8 font-body text-[11px] font-medium tracking-[0.22em] text-ink/75 uppercase sm:text-xs">
+              {tickerSequence}  ·  {tickerSequence}
+            </span>
+            <span
+              aria-hidden="true"
+              className="pr-8 font-body text-[11px] font-medium tracking-[0.22em] text-ink/75 uppercase sm:text-xs"
+            >
+              {tickerSequence}  ·  {tickerSequence}
+            </span>
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+}
