@@ -109,7 +109,7 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
       </div>
 
       {/* Main Editorial Cover Grid */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 items-center px-5 pt-14 pb-4 sm:px-8 sm:pt-18 lg:px-12 lg:pt-22 lg:pb-5">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 items-center px-5 pt-14 pb-4 sm:px-8 sm:pt-16 lg:px-12 lg:pt-14 lg:pb-5">
         <div className="grid w-full grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-10">
           {/* Left Column: Masthead Typography & Actions */}
           <div className="order-1 text-center lg:col-span-6 lg:text-left xl:col-span-6">
@@ -133,7 +133,7 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.85, ease: EDITORIAL_EASE }}
-                className="font-display text-[clamp(2.55rem,5.4vw,5.5rem)] leading-[0.92] font-light tracking-[-0.02em] text-ink uppercase"
+                className="font-display text-[clamp(2.55rem,5.6vw,5.75rem)] leading-[0.9] font-light tracking-[-0.02em] text-ink uppercase"
               >
                 BEAUTY ЦЕХ
                 <span className="block font-normal italic tracking-[0.01em] text-accent">
@@ -175,11 +175,44 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
                 <ArrowDownRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
               </a>
             </motion.div>
+
+            {/* Editorial Quick Facts Strip — anchors the left column cleanly */}
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.75, delay: 0.34, ease: EDITORIAL_EASE }}
+              className="mx-auto mt-8 hidden max-w-lg grid-cols-3 gap-4 border-t border-[var(--border)] pt-5 lg:mx-0 lg:grid"
+            >
+              <div>
+                <p className="font-display text-2xl leading-none font-normal text-ink">
+                  4 эфира
+                </p>
+                <p className="mt-1.5 font-body text-[11px] tracking-[0.06em] text-ink-muted uppercase">
+                  каждый месяц
+                </p>
+              </div>
+              <div className="border-l border-[var(--border)] pl-4">
+                <p className="font-display text-2xl leading-none font-normal text-ink">
+                  50+ уроков
+                </p>
+                <p className="mt-1.5 font-body text-[11px] tracking-[0.06em] text-ink-muted uppercase">
+                  в базе клуба
+                </p>
+              </div>
+              <div className="border-l border-[var(--border)] pl-4">
+                <p className="font-display text-2xl leading-none font-normal text-ink">
+                  от 967 ₽
+                </p>
+                <p className="mt-1.5 font-body text-[11px] tracking-[0.06em] text-ink-muted uppercase">
+                  в месяц
+                </p>
+              </div>
+            </motion.div>
           </div>
 
           {/* Right/Center Visual Stage: Multi-Plane 2.5D Composition */}
           <div className="relative order-2 flex justify-center lg:col-span-6 lg:justify-end xl:col-span-6">
-            <div className="relative w-full max-w-[360px] sm:max-w-[410px] lg:max-w-[440px] xl:max-w-[470px]">
+            <div className="relative w-full max-w-[360px] sm:max-w-[420px] lg:max-w-[480px] xl:max-w-[510px]">
               {/* Primary Tall Editorial Portrait (Scroll -> Pointer -> Entrance layers) */}
               <motion.div style={{ y: prefersReducedMotion ? 0 : mainPortraitY }}>
                 <motion.div
@@ -196,7 +229,7 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
                     }
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.95, ease: EDITORIAL_EASE }}
-                    className="relative h-[44vh] min-h-[320px] max-h-[590px] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-linen sm:h-[48vh] lg:h-[clamp(410px,63vh,600px)]"
+                    className="relative h-[44vh] min-h-[320px] max-h-[620px] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-linen sm:h-[48vh] lg:h-[clamp(440px,66vh,620px)]"
                   >
                     <img
                       src={clubData.brand.heroImage}
@@ -211,10 +244,10 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
                 </motion.div>
               </motion.div>
 
-              {/* Floating Overlapping Accent Card (Desktop only — zero overlap on mobile portrait) */}
+              {/* Floating Overlapping Accent Card (Desktop only — tucked cleanly off bottom-left edge, never covering the face) */}
               <motion.div
                 style={{ y: prefersReducedMotion ? 0 : floatingCardY }}
-                className="hidden lg:block absolute z-20 lg:-left-14 lg:bottom-6 lg:w-[196px]"
+                className="hidden lg:block absolute z-20 lg:-left-24 lg:-bottom-3 lg:w-[168px] xl:-left-28 xl:w-[178px]"
               >
                 <motion.div
                   style={{
