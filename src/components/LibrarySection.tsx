@@ -16,15 +16,23 @@ import { SheenButton } from './motion/SheenButton';
 
 export interface LibrarySectionProps {
   onJoinClick: () => void;
+  onModalOpenChange?: (isOpen: boolean) => void;
 }
 
 const MODAL_EASE = [0.22, 1, 0.36, 1] as const;
 
-export function LibrarySection({ onJoinClick }: LibrarySectionProps) {
+export function LibrarySection({
+  onJoinClick,
+  onModalOpenChange,
+}: LibrarySectionProps) {
   const { lessonsSection, lessons, beforeAfter } = clubData;
   const prefersReducedMotion = useReducedMotion();
 
   const carouselRef = useRef<HTMLDivElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const skipRestoreFocusRef = useRef(false);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(true);
   const [selectedLesson, setSelectedLesson] = useState<ClubLesson | null>(null);
@@ -52,14 +60,68 @@ export function LibrarySection({ onJoinClick }: LibrarySectionProps) {
   }, []);
 
   useEffect(() => {
+    onModalOpenChange?.(Boolean(selectedLesson));
+  }, [selectedLesson, onModalOpenChange]);
+
+  useEffect(() => {
+    return () => {
+      onModalOpenChange?.(false);
+    };
+  }, [onModalOpenChange]);
+
+  useEffect(() => {
     if (!selectedLesson) return;
+
+    skipRestoreFocusRef.current = false;
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const focusTimer = window.setTimeout(() => {
+      closeButtonRef.current?.focus();
+    }, 30);
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        event.preventDefault();
         setSelectedLesson(null);
+        return;
+      }
+
+      if (event.key === 'Tab' && dialogRef.current) {
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        );
+        if (focusable.length === 0) return;
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
+
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (!skipRestoreFocusRef.current) {
+        previousFocusRef.current?.focus();
+      }
+    };
   }, [selectedLesson]);
 
   const scrollShelf = (direction: 'prev' | 'next') => {
@@ -79,6 +141,7 @@ export function LibrarySection({ onJoinClick }: LibrarySectionProps) {
 
   const handleJoinFromLesson = () => {
     const lessonId = selectedLesson?.id;
+    skipRestoreFocusRef.current = true;
     setSelectedLesson(null);
     trackEvent('library_lesson_join_click', { lesson_id: lessonId });
     onJoinClick();
@@ -107,11 +170,8 @@ export function LibrarySection({ onJoinClick }: LibrarySectionProps) {
                 {lessonsSection.title}
               </h2>
             </MaskReveal>
-            <p className="mt-4 text-base leading-relaxed text-[var(--ink)] sm:text-lg">
-              Целая библиотека профессиональных знаний и разборов.{' '}
-              <span className="text-[var(--ink-muted)]">
-                {lessonsSection.subtitle}
-              </span>
+            <p className="mt-4 text-base leading-relaxed text-[var(--ink-muted)] sm:text-lg">
+              {lessonsSection.subtitle}
             </p>
           </div>
 
@@ -217,7 +277,7 @@ export function LibrarySection({ onJoinClick }: LibrarySectionProps) {
             </p>
             <MaskReveal className="mt-3">
               <h3 className="font-display text-3xl leading-[1.06] font-normal tracking-[-0.01em] text-[var(--ink)] sm:text-4xl lg:text-[44px]">
-                Разбор трансформации в деталях
+                {beforeAfter.title}
               </h3>
             </MaskReveal>
             <p className="mt-4 text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
@@ -285,9 +345,11 @@ export function LibrarySection({ onJoinClick }: LibrarySectionProps) {
             className="fixed inset-0 z-50 flex items-center justify-center bg-[#161413]/70 p-4 backdrop-blur-sm sm:p-6"
           >
             <motion.div
+              ref={dialogRef}
               role="dialog"
               aria-modal="true"
               aria-labelledby="lesson-modal-title"
+              data-lenis-prevent
               initial={
                 prefersReducedMotion
                   ? { opacity: 1 }
@@ -304,6 +366,7 @@ export function LibrarySection({ onJoinClick }: LibrarySectionProps) {
               className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-[var(--border)] bg-[var(--bg-card)] shadow-[0_24px_60px_rgba(22,20,19,0.32)]"
             >
               <button
+                ref={closeButtonRef}
                 type="button"
                 onClick={() => setSelectedLesson(null)}
                 aria-label="Закрыть превью урока"

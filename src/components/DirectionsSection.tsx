@@ -33,7 +33,7 @@ export function DirectionsSection({ onDirectionSelect }: DirectionsSectionProps)
 
             <MaskReveal delay={0.08} distance={26} duration={0.8}>
               <h2 className="font-display text-[clamp(2.15rem,4vw,3.75rem)] leading-[0.98] font-light tracking-[-0.015em] text-ink">
-                Всё для твоего профессионального роста
+                {clubData.directionsSection.title}
               </h2>
             </MaskReveal>
           </div>

@@ -16,6 +16,7 @@ import { SheenButton } from './motion/SheenButton';
 
 export interface ReviewsSectionProps {
   onJoinClick?: () => void;
+  onModalOpenChange?: (isOpen: boolean) => void;
 }
 
 const MODAL_EASE = [0.22, 1, 0.36, 1] as const;
@@ -24,11 +25,18 @@ const TEXT_TIMESTAMPS: Record<string, string> = {
   'rev-1': '11:24',
 };
 
-export function ReviewsSection({ onJoinClick }: ReviewsSectionProps) {
+export function ReviewsSection({
+  onJoinClick,
+  onModalOpenChange,
+}: ReviewsSectionProps) {
   const { reviewsSection, reviews } = clubData;
   const prefersReducedMotion = useReducedMotion();
 
   const carouselRef = useRef<HTMLDivElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const skipRestoreFocusRef = useRef(false);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(true);
   const [activeVideoReview, setActiveVideoReview] = useState<ReviewItem | null>(
@@ -49,16 +57,68 @@ export function ReviewsSection({ onJoinClick }: ReviewsSectionProps) {
   }, []);
 
   useEffect(() => {
+    onModalOpenChange?.(Boolean(activeVideoReview));
+  }, [activeVideoReview, onModalOpenChange]);
+
+  useEffect(() => {
+    return () => {
+      onModalOpenChange?.(false);
+    };
+  }, [onModalOpenChange]);
+
+  useEffect(() => {
     if (!activeVideoReview) return;
+
+    skipRestoreFocusRef.current = false;
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const focusTimer = window.setTimeout(() => {
+      closeButtonRef.current?.focus();
+    }, 30);
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        event.preventDefault();
         setActiveVideoReview(null);
+        return;
+      }
+
+      if (event.key === 'Tab' && dialogRef.current) {
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        );
+        if (focusable.length === 0) return;
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (!skipRestoreFocusRef.current) {
+        previousFocusRef.current?.focus();
+      }
+    };
   }, [activeVideoReview]);
 
   const scrollCarousel = (direction: 'prev' | 'next') => {
@@ -79,9 +139,11 @@ export function ReviewsSection({ onJoinClick }: ReviewsSectionProps) {
   };
 
   const handleJoinFromModal = () => {
+    const reviewId = activeVideoReview?.id;
+    skipRestoreFocusRef.current = true;
     setActiveVideoReview(null);
     trackEvent('review_video_join_click', {
-      review_id: activeVideoReview?.id,
+      review_id: reviewId,
     });
     onJoinClick?.();
   };
@@ -336,6 +398,7 @@ export function ReviewsSection({ onJoinClick }: ReviewsSectionProps) {
             className="fixed inset-0 z-50 flex items-center justify-center bg-[#161413]/72 p-4 backdrop-blur-sm sm:p-6"
           >
             <motion.div
+              ref={dialogRef}
               role="dialog"
               aria-modal="true"
               aria-labelledby="video-review-title"
@@ -356,6 +419,7 @@ export function ReviewsSection({ onJoinClick }: ReviewsSectionProps) {
               className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--border)] bg-card p-6 sm:p-8"
             >
               <button
+                ref={closeButtonRef}
                 type="button"
                 onClick={() => setActiveVideoReview(null)}
                 aria-label="Закрыть видеоотзыв"

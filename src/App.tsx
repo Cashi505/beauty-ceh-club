@@ -17,9 +17,14 @@ import { JoinClubModal } from './components/JoinClubModal';
 
 export default function App() {
   const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
+  const [isLessonModalOpen, setIsLessonModalOpen] = useState(false);
+  const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
   const [selectedTariffId, setSelectedTariffId] = useState<string>('3m');
 
-  useLenis(isJoinModalOpen);
+  const isAnyModalOpen =
+    isJoinModalOpen || isLessonModalOpen || isVideoModalOpen;
+
+  useLenis(isAnyModalOpen);
 
   useEffect(() => {
     initAnalytics(clubData.analytics);
@@ -45,10 +50,16 @@ export default function App() {
         <PosterSection
           onJoinClick={(tariffId) => openJoinModal(tariffId ?? '3m')}
         />
-        <LibrarySection onJoinClick={() => openJoinModal('3m')} />
+        <LibrarySection
+          onJoinClick={() => openJoinModal('3m')}
+          onModalOpenChange={setIsLessonModalOpen}
+        />
         <CommunitySection />
         <FounderSection />
-        <ReviewsSection onJoinClick={() => openJoinModal('3m')} />
+        <ReviewsSection
+          onJoinClick={() => openJoinModal('3m')}
+          onModalOpenChange={setIsVideoModalOpen}
+        />
         <PricingFaqSection onJoinClick={(tariffId) => openJoinModal(tariffId)} />
       </main>
 
@@ -56,7 +67,7 @@ export default function App() {
 
       <MobileStickyCta
         onJoinClick={() => openJoinModal('3m')}
-        isModalOpen={isJoinModalOpen}
+        isModalOpen={isAnyModalOpen}
       />
 
       <JoinClubModal

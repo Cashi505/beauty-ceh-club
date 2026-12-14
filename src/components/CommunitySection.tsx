@@ -29,7 +29,7 @@ export function CommunitySection() {
             </p>
             <MaskReveal className="mt-3">
               <h2 className="font-display text-4xl leading-[1.02] font-normal tracking-[-0.015em] text-[var(--ink)] sm:text-5xl lg:text-[54px]">
-                БОЛЬШЕ, ЧЕМ ПРОСТО ОБУЧЕНИЕ
+                {community.title}
               </h2>
             </MaskReveal>
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">

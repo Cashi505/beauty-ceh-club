@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { useRef, type ReactNode } from 'react';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 
 export interface MaskRevealProps {
   children: ReactNode;
@@ -13,23 +13,26 @@ export interface MaskRevealProps {
 
 const EDITORIAL_EASE = [0.22, 1, 0.36, 1] as const;
 
-function getInitialTransform(direction: NonNullable<MaskRevealProps['direction']>, distance: number) {
+function getInitialOffset(
+  direction: NonNullable<MaskRevealProps['direction']>,
+  distance: number,
+): { x: number; y: number } {
   switch (direction) {
     case 'down':
-      return { x: 0, y: -distance, clipPath: 'inset(100% 0% 0% 0%)' };
+      return { x: 0, y: -distance };
     case 'left':
-      return { x: distance, y: 0, clipPath: 'inset(0% 0% 0% 100%)' };
+      return { x: distance, y: 0 };
     case 'right':
-      return { x: -distance, y: 0, clipPath: 'inset(0% 100% 0% 0%)' };
+      return { x: -distance, y: 0 };
     case 'up':
     default:
-      return { x: 0, y: distance, clipPath: 'inset(0% 0% 100% 0%)' };
+      return { x: 0, y: distance };
   }
 }
 
 /**
- * Vasari-вдохновлённое появление контента из клип-маски со сдвигом.
- * Не использует чистый opacity fade и уважает prefers-reduced-motion.
+ * Editorial-появление контента из overflow-маски со сдвигом.
+ * Использует useInView на внешнем статичном контейнере без clip-path.
  */
 export function MaskReveal({
   children,
@@ -38,34 +41,38 @@ export function MaskReveal({
   duration = 0.78,
   distance = 28,
   direction = 'up',
-  amount = 0.2,
+  amount = 'some',
 }: MaskRevealProps) {
+  const ref = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
+  const isInView = useInView(ref, { once: true, amount });
 
   if (prefersReducedMotion) {
     return <div className={className}>{children}</div>;
   }
 
-  const initialState = getInitialTransform(direction, distance);
+  const initialOffset = getInitialOffset(direction, distance);
+  const initialState = { ...initialOffset, opacity: 0 };
+  const visibleState = { x: 0, y: 0, opacity: 1 };
 
   return (
-    <motion.div
-      className={className}
-      initial={initialState}
-      whileInView={{
-        x: 0,
-        y: 0,
-        clipPath: 'inset(0% 0% 0% 0%)',
-      }}
-      viewport={{ once: true, amount }}
-      transition={{
-        duration,
-        delay,
-        ease: EDITORIAL_EASE,
-      }}
-      style={{ willChange: 'transform, clip-path' }}
+    <div
+      ref={ref}
+      className={['overflow-hidden', className].filter(Boolean).join(' ')}
     >
-      {children}
-    </motion.div>
+      <motion.div
+        initial={initialState}
+        animate={isInView ? visibleState : initialState}
+        transition={{
+          duration,
+          delay,
+          ease: EDITORIAL_EASE,
+        }}
+        className="py-1 -my-1"
+        style={{ willChange: 'transform, opacity' }}
+      >
+        {children}
+      </motion.div>
+    </div>
   );
 }

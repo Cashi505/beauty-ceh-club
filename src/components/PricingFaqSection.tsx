@@ -55,8 +55,7 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
 
             <MaskReveal delay={0.14} distance={18} duration={0.7}>
               <p className="mt-5 font-body text-sm leading-relaxed text-ink">
-                Доступ открывается сразу после оплаты. Подписку можно отменить в
-                любой момент.
+                {tariffsSection.subtitle}
               </p>
               <p className="mt-3 font-body text-xs leading-relaxed text-ink-muted">
                 {tariffsSection.note}
@@ -101,8 +100,8 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
                         {tariff.name}
                       </h3>
 
-                      <div className="mt-4 flex items-baseline gap-2.5 border-b border-white/15 pb-5">
-                        <span className="font-display text-5xl leading-none font-light text-[#FCFBF9]">
+                      <div className="mt-4 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 border-b border-white/15 pb-5">
+                        <span className="font-display text-[2.35rem] leading-none font-light whitespace-nowrap text-[#FCFBF9] sm:text-[2.55rem] xl:text-[2.75rem]">
                           {tariff.price}
                         </span>
                         <span className="font-body text-xs text-[#DFC7B2]">
@@ -144,7 +143,7 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
                         onClick={() => handleSelectTariff(tariff.id)}
                         className="w-full"
                       >
-                        Вступить в клуб
+                        {tariff.ctaLabel}
                       </SheenButton>
                     </div>
                   </article>
@@ -165,8 +164,8 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
                       {tariff.name}
                     </h3>
 
-                    <div className="mt-4 flex items-baseline gap-2.5 border-b border-[var(--border)] pb-5">
-                      <span className="font-display text-5xl leading-none font-light text-ink">
+                    <div className="mt-4 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 border-b border-[var(--border)] pb-5">
+                      <span className="font-display text-[2.35rem] leading-none font-light whitespace-nowrap text-ink sm:text-[2.55rem] xl:text-[2.75rem]">
                         {tariff.price}
                       </span>
                       <span className="font-body text-xs text-ink-muted">
@@ -201,7 +200,7 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
                       onClick={() => handleSelectTariff(tariff.id)}
                       className="inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center rounded-full bg-ink px-7 py-3 font-body text-xs font-medium tracking-[0.06em] text-card uppercase transition-colors duration-300 hover:bg-[#2A2624] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:text-sm"
                     >
-                      Вступить в клуб
+                      {tariff.ctaLabel}
                     </button>
                   </div>
                 </article>
@@ -285,16 +284,32 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
             </div>
 
             <p className="mt-4 font-body text-xs leading-relaxed text-ink-muted">
-              Остались вопросы? Напишите Анне лично в Telegram{' '}
-              <a
-                href={telegram.personalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium text-ink underline decoration-[var(--border)] underline-offset-4 transition-colors hover:text-accent"
-              >
-                {telegram.personalHandle}
-              </a>
-              .
+              {faqSection.subtitle.includes(telegram.personalHandle) ? (
+                <>
+                  {faqSection.subtitle.split(telegram.personalHandle)[0]}
+                  <a
+                    href={telegram.personalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-ink underline decoration-[var(--border)] underline-offset-4 transition-colors hover:text-accent"
+                  >
+                    {telegram.personalHandle}
+                  </a>
+                  {faqSection.subtitle.split(telegram.personalHandle)[1]}
+                </>
+              ) : (
+                <>
+                  {faqSection.subtitle}{' '}
+                  <a
+                    href={telegram.personalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-ink underline decoration-[var(--border)] underline-offset-4 transition-colors hover:text-accent"
+                  >
+                    {telegram.personalHandle}
+                  </a>
+                </>
+              )}
             </p>
           </div>
         </div>

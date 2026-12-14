@@ -39,7 +39,7 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
   });
 
   // 2.5D multi-plane scroll transforms
-  const watermarkX = useTransform(scrollYProgress, [0, 1], ['2%', '-10%']);
+  const watermarkX = useTransform(scrollYProgress, [0, 1], ['0%', '-6%']);
   const mainPortraitY = useTransform(scrollYProgress, [0, 1], [0, -28]);
   const floatingCardY = useTransform(scrollYProgress, [0, 1], [12, -56]);
 
@@ -98,7 +98,7 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
       >
         <motion.div
           style={{ x: prefersReducedMotion ? 0 : watermarkX }}
-          className="font-display text-[22vw] leading-[0.86] font-light tracking-[0.04em] whitespace-nowrap text-ink/[0.042] uppercase md:text-[17vw]"
+          className="text-center font-display text-[20vw] leading-[0.86] font-light tracking-[0.04em] whitespace-nowrap text-ink/[0.042] uppercase md:text-[13.5vw]"
         >
           {clubData.brand.watermark}
         </motion.div>
@@ -115,7 +115,7 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
               transition={{ duration: 0.7, ease: EDITORIAL_EASE }}
               className="mb-4 flex items-center gap-3 md:mb-5"
             >
-              <span className="font-body text-[11px] font-medium tracking-[0.2em] text-ink-muted uppercase">
+              <span className="font-body text-[11px] font-medium tracking-[0.2em] whitespace-nowrap text-ink-muted uppercase">
                 // СЕЗОН 2026
               </span>
               <span className="h-px w-8 bg-ink/20" aria-hidden="true" />
@@ -124,21 +124,19 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
               </span>
             </motion.div>
 
-            <motion.h1
-              initial={
-                prefersReducedMotion
-                  ? false
-                  : { y: 28, clipPath: 'inset(0% 0% 100% 0%)' }
-              }
-              animate={{ y: 0, clipPath: 'inset(0% 0% 0% 0%)' }}
-              transition={{ duration: 0.85, ease: EDITORIAL_EASE }}
-              className="font-display text-[clamp(2.85rem,5.4vw,5.5rem)] leading-[0.92] font-light tracking-[-0.02em] text-ink uppercase"
-            >
-              BEAUTY ЦЕХ
-              <span className="block font-normal italic tracking-[0.01em] text-accent">
-                CLUB
-              </span>
-            </motion.h1>
+            <div className="overflow-hidden py-1 -my-1">
+              <motion.h1
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.85, ease: EDITORIAL_EASE }}
+                className="font-display text-[clamp(2.85rem,5.4vw,5.5rem)] leading-[0.92] font-light tracking-[-0.02em] text-ink uppercase"
+              >
+                BEAUTY ЦЕХ
+                <span className="block font-normal italic tracking-[0.01em] text-accent">
+                  CLUB
+                </span>
+              </motion.h1>
+            </div>
 
             <motion.p
               initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
@@ -164,7 +162,7 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
                 onClick={handlePosterScroll}
                 className="group inline-flex items-center gap-1.5 font-body text-xs font-medium tracking-[0.14em] text-ink uppercase transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] sm:text-sm"
               >
-                <span>Афиша декабря</span>
+                <span>{clubData.brand.ctaSecondary}</span>
                 <ArrowDownRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
               </a>
             </motion.div>
@@ -173,55 +171,66 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
           {/* Right/Center Visual Stage: Multi-Plane 2.5D Composition */}
           <div className="relative order-2 flex justify-center lg:col-span-6 lg:justify-end xl:col-span-6">
             <div className="relative w-full max-w-[360px] sm:max-w-[410px] lg:max-w-[440px] xl:max-w-[470px]">
-              {/* Primary Tall Editorial Portrait */}
-              <motion.div
-                style={{
-                  y: prefersReducedMotion ? 0 : mainPortraitY,
-                  x: enablePointerParallax ? mainPointerX : 0,
-                  translateY: enablePointerParallax ? mainPointerY : 0,
-                }}
-                initial={
-                  prefersReducedMotion
-                    ? false
-                    : { clipPath: 'inset(100% 0% 0% 0%)', scale: 1.04 }
-                }
-                animate={{ clipPath: 'inset(0% 0% 0% 0%)', scale: 1 }}
-                transition={{ duration: 0.95, ease: EDITORIAL_EASE }}
-                className="relative h-[44vh] min-h-[320px] max-h-[590px] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-linen sm:h-[48vh] lg:h-[clamp(410px,63vh,600px)]"
-              >
-                <img
-                  src={clubData.brand.heroImage}
-                  alt={clubData.brand.heroImageAlt}
-                  className="h-full w-full object-cover object-top"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#161413]/20 via-transparent to-transparent"
-                />
+              {/* Primary Tall Editorial Portrait (Scroll -> Pointer -> Entrance layers) */}
+              <motion.div style={{ y: prefersReducedMotion ? 0 : mainPortraitY }}>
+                <motion.div
+                  style={{
+                    x: enablePointerParallax ? mainPointerX : 0,
+                    y: enablePointerParallax ? mainPointerY : 0,
+                  }}
+                >
+                  <motion.div
+                    initial={
+                      prefersReducedMotion
+                        ? false
+                        : { opacity: 0, scale: 1.04 }
+                    }
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.95, ease: EDITORIAL_EASE }}
+                    className="relative h-[44vh] min-h-[320px] max-h-[590px] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-linen sm:h-[48vh] lg:h-[clamp(410px,63vh,600px)]"
+                  >
+                    <img
+                      src={clubData.brand.heroImage}
+                      alt={clubData.brand.heroImageAlt}
+                      className="h-full w-full object-cover object-top"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#161413]/20 via-transparent to-transparent"
+                    />
+                  </motion.div>
+                </motion.div>
               </motion.div>
 
-              {/* Floating Overlapping Accent Card (Distinct Scroll + Pointer Plane) */}
+              {/* Floating Overlapping Accent Card (Scroll -> Pointer -> Entrance layers) */}
               <motion.div
-                style={{
-                  y: prefersReducedMotion ? 0 : floatingCardY,
-                  x: enablePointerParallax ? floatPointerX : 0,
-                  translateY: enablePointerParallax ? floatPointerY : 0,
-                }}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.85, delay: 0.25, ease: EDITORIAL_EASE }}
-                className="absolute -bottom-3 -left-2 z-20 w-[142px] overflow-hidden rounded-lg border border-[var(--border)] bg-card p-1.5 shadow-[0_20px_45px_rgba(22,20,19,0.12)] sm:-left-8 sm:bottom-4 sm:w-[176px] lg:-left-14 lg:bottom-6 lg:w-[196px]"
+                style={{ y: prefersReducedMotion ? 0 : floatingCardY }}
+                className="absolute -bottom-3 -left-2 z-20 w-[142px] sm:-left-8 sm:bottom-4 sm:w-[176px] lg:-left-14 lg:bottom-6 lg:w-[196px]"
               >
-                <div className="aspect-[3/4] w-full overflow-hidden rounded-[4px] bg-linen">
-                  <img
-                    src={clubData.brand.heroFloatingImage}
-                    alt={clubData.brand.heroFloatingImageAlt}
-                    className="h-full w-full object-cover object-top"
-                  />
-                </div>
-                <p className="mt-1.5 px-1 pb-0.5 font-body text-[10px] leading-tight tracking-[0.04em] text-ink-muted sm:text-[11px]">
-                  {clubData.brand.heroFloatingCaption}
-                </p>
+                <motion.div
+                  style={{
+                    x: enablePointerParallax ? floatPointerX : 0,
+                    y: enablePointerParallax ? floatPointerY : 0,
+                  }}
+                >
+                  <motion.div
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.85, delay: 0.25, ease: EDITORIAL_EASE }}
+                    className="overflow-hidden rounded-lg border border-[var(--border)] bg-card p-1.5 shadow-[0_20px_45px_rgba(22,20,19,0.12)]"
+                  >
+                    <div className="aspect-[3/4] w-full overflow-hidden rounded-[4px] bg-linen">
+                      <img
+                        src={clubData.brand.heroFloatingImage}
+                        alt={clubData.brand.heroFloatingImageAlt}
+                        className="h-full w-full object-cover object-top"
+                      />
+                    </div>
+                    <p className="mt-1.5 px-1 pb-0.5 font-body text-[10px] leading-tight tracking-[0.04em] text-ink-muted sm:text-[11px]">
+                      {clubData.brand.heroFloatingCaption}
+                    </p>
+                  </motion.div>
+                </motion.div>
               </motion.div>
             </div>
           </div>

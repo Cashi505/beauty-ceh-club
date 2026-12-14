@@ -48,7 +48,7 @@ export function PosterSection({ onJoinClick }: PosterSectionProps) {
 
               <MaskReveal delay={0.14} distance={18} duration={0.7}>
                 <p className="mt-4 font-body text-sm font-medium text-ink">
-                  Афиша месяца. Обновляется каждый месяц
+                  Афиша: {clubData.posterSection.monthLabel}
                 </p>
                 <p className="mt-2 font-body text-sm leading-relaxed text-ink-muted">
                   {clubData.posterSection.subtitle}
@@ -112,7 +112,7 @@ export function PosterSection({ onJoinClick }: PosterSectionProps) {
                         <h3 className="mt-1.5 font-display text-2xl leading-[1.08] font-normal text-ink transition-colors group-hover:text-accent">
                           {eventItem.title}
                         </h3>
-                        <p className="mt-2.5 line-clamp-3 font-body text-xs leading-relaxed text-ink-muted sm:text-[13px]">
+                        <p className="mt-2.5 font-body text-xs leading-relaxed text-ink-muted sm:text-[13px]">
                           {eventItem.description}
                         </p>
                       </div>

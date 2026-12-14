@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { clubData } from '../data/clubData';
 import { trackEvent } from '../lib/analytics';
 import { SheenButton } from './motion/SheenButton';
 
@@ -13,36 +14,30 @@ export function MobileStickyCta({
   isModalOpen = false,
 }: MobileStickyCtaProps) {
   const [hasScrolledPastHero, setHasScrolledPastHero] = useState(false);
-  const [isPricingVisible, setIsPricingVisible] = useState(false);
+  const [isPricingOrFooterReached, setIsPricingOrFooterReached] =
+    useState(false);
   const [hasDomModal, setHasDomModal] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setHasScrolledPastHero(window.scrollY > 520);
+    const updateVisibility = () => {
+      const scrolledPastHero = window.scrollY > 520;
+      const pricingEl = document.getElementById('pricing');
+      const reachedPricing = pricingEl
+        ? pricingEl.getBoundingClientRect().top <= window.innerHeight * 0.85
+        : false;
+
+      setHasScrolledPastHero(scrolledPastHero);
+      setIsPricingOrFooterReached(reachedPricing);
     };
 
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  useEffect(() => {
-    const pricingEl = document.getElementById('pricing');
-    if (!pricingEl || typeof IntersectionObserver === 'undefined') return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (entry) {
-          setIsPricingVisible(entry.isIntersecting);
-        }
-      },
-      { threshold: 0.08 },
-    );
-
-    observer.observe(pricingEl);
-    return () => observer.disconnect();
+    updateVisibility();
+    window.addEventListener('scroll', updateVisibility, { passive: true });
+    window.addEventListener('resize', updateVisibility, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateVisibility);
+      window.removeEventListener('resize', updateVisibility);
+    };
   }, []);
 
   useEffect(() => {
@@ -61,7 +56,10 @@ export function MobileStickyCta({
   }, []);
 
   const isVisible =
-    hasScrolledPastHero && !isPricingVisible && !isModalOpen && !hasDomModal;
+    hasScrolledPastHero &&
+    !isPricingOrFooterReached &&
+    !isModalOpen &&
+    !hasDomModal;
 
   const handleClick = () => {
     trackEvent('mobile_sticky_cta_click');
@@ -82,7 +80,7 @@ export function MobileStickyCta({
           <div className="mx-auto flex max-w-md items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="truncate font-display text-lg leading-tight font-normal text-ink">
-                BEAUTY ЦЕХ CLUB
+                {clubData.brand.title}
               </p>
               <p className="font-body text-[11px] text-ink-muted">
                 от 967 ₽ в месяц · доступ сразу
@@ -94,7 +92,7 @@ export function MobileStickyCta({
               onClick={handleClick}
               className="shrink-0"
             >
-              Вступить в клуб
+              {clubData.brand.ctaPrimary}
             </SheenButton>
           </div>
         </motion.div>
