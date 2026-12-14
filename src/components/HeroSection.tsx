@@ -91,7 +91,7 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
     >
       {/* Основная журнальная сетка первого экрана */}
       <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 items-center px-4 pt-4 pb-6 sm:px-8 sm:pt-6 sm:pb-8 lg:px-10 lg:py-6 xl:px-12">
-        <div className="grid w-full grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-8 xl:gap-10">
+        <div className="mx-auto grid w-full max-w-[1180px] grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-8 xl:gap-10">
           {/* Левая колонка: заголовок, подзаголовок, кнопки CTA и лёгкая журнальная полоса цифр снизу */}
           <div className="order-1 text-center lg:col-span-7 lg:text-left xl:col-span-6">
             <motion.div
@@ -162,18 +162,18 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
               initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: 0.26, ease: EDITORIAL_EASE }}
-              className="mx-auto mt-6 grid max-w-lg grid-cols-2 gap-y-4 border-t border-[var(--border)] pt-4 text-left sm:mt-7 sm:flex sm:max-w-[540px] sm:items-start sm:justify-between sm:gap-4 sm:pt-5 lg:mx-0"
+              className="mx-auto mt-6 grid max-w-lg grid-cols-2 gap-y-4 border-t border-[var(--border)] pt-4 text-center sm:mt-7 sm:flex sm:max-w-[540px] sm:items-start sm:justify-between sm:gap-4 sm:pt-5 sm:text-left lg:mx-0"
             >
               {clubData.brand.heroHighlights.map((item, idx) => (
                 <div
                   key={item.id}
-                  className={`${
-                    idx % 2 === 1 ? 'border-l border-[var(--border)] pl-3.5' : 'pr-3'
-                  } ${
+                  className={`px-2.5 ${
+                    idx % 2 === 1 ? 'border-l border-[var(--border)]' : ''
+                  } sm:px-0 ${
                     idx > 0
                       ? 'sm:border-l sm:border-[var(--border)] sm:pl-4'
-                      : 'sm:pl-0'
-                  } sm:pr-0`}
+                      : ''
+                  }`}
                 >
                   <p className="font-display text-[19px] leading-tight font-normal whitespace-nowrap text-ink sm:text-[18px] xl:text-[20px]">
                     {item.value}

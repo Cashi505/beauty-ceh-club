@@ -161,7 +161,7 @@ export function PosterSection({ onJoinClick }: PosterSectionProps) {
 
           {/* Правая колонка: карточки + раскрытие прямо под карточкой на < xl */}
           <div className="lg:col-span-8 xl:col-span-9">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-4 xl:items-stretch">
               {eventsWithStatus.map(({ eventItem, status }) => {
                 const isSelected = selectedEventId === eventItem.id;
                 const formattedTime = formatEventTime(eventItem);
@@ -173,12 +173,35 @@ export function PosterSection({ onJoinClick }: PosterSectionProps) {
                       onClick={() => handleCardClick(eventItem)}
                       aria-expanded={isSelected}
                       aria-controls={`poster-inline-detail-${eventItem.id}`}
-                      className={`group flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border bg-card text-left transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                      className={`group flex w-full cursor-pointer flex-col overflow-hidden rounded-xl border bg-card text-left transition-all duration-300 xl:h-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
                         isSelected
                           ? 'border-accent shadow-[0_14px_34px_rgba(125,25,53,0.12)]'
                           : 'border-[var(--border)] hover:-translate-y-0.5 hover:border-ink/25 hover:shadow-[0_12px_28px_rgba(22,20,19,0.07)]'
                       }`}
                     >
+                      <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-[var(--border)] bg-milk/70 px-3 py-2.5">
+                        <span className="inline-flex items-center gap-1.5 font-body text-[11px] font-semibold tracking-[0.04em] text-ink">
+                          <Calendar className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                          <span>{eventItem.date}</span>
+                          {formattedTime && (
+                            <span className="text-ink-muted">· {formattedTime}</span>
+                          )}
+                        </span>
+
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-sm px-2 py-0.5 font-body text-[10px] font-medium tracking-[0.06em] uppercase ${
+                            status.isPast
+                              ? 'bg-[#161413]/85 text-[#FCFBF9]'
+                              : 'bg-accent text-[#FCFBF9]'
+                          }`}
+                        >
+                          {status.isPast && eventItem.recordingStatus === 'available' && (
+                            <PlayCircle className="h-3 w-3 text-[#DFC7B2]" aria-hidden="true" />
+                          )}
+                          {status.badgeText}
+                        </span>
+                      </div>
+
                       <div className="relative aspect-[3/4] w-full overflow-hidden bg-linen">
                         <ResponsiveImage
                           src={eventItem.image}
@@ -192,29 +215,6 @@ export function PosterSection({ onJoinClick }: PosterSectionProps) {
                           aria-hidden="true"
                           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#161413]/45 via-transparent to-transparent"
                         />
-
-                        <div className="absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-1.5">
-                          <span className="inline-flex items-center gap-1.5 rounded-sm border border-[var(--border)] bg-card/95 px-2.5 py-1 font-body text-[11px] font-semibold tracking-[0.04em] text-ink backdrop-blur-sm">
-                            <Calendar className="h-3 w-3 text-accent" aria-hidden="true" />
-                            <span>{eventItem.date}</span>
-                            {formattedTime && (
-                              <span className="text-ink-muted">· {formattedTime}</span>
-                            )}
-                          </span>
-
-                          <span
-                            className={`inline-flex items-center gap-1 rounded-sm px-2 py-1 font-body text-[10px] font-medium tracking-[0.06em] uppercase backdrop-blur-sm ${
-                              status.isPast
-                                ? 'bg-[#161413]/80 text-[#FCFBF9]'
-                                : 'bg-accent text-[#FCFBF9]'
-                            }`}
-                          >
-                            {status.isPast && eventItem.recordingStatus === 'available' && (
-                              <PlayCircle className="h-3 w-3 text-[#DFC7B2]" aria-hidden="true" />
-                            )}
-                            {status.badgeText}
-                          </span>
-                        </div>
                       </div>
 
                       <div className="flex flex-1 flex-col justify-between p-4 sm:p-4.5">
@@ -263,9 +263,10 @@ export function PosterSection({ onJoinClick }: PosterSectionProps) {
                               : { opacity: 0, height: 0 }
                           }
                           transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                          className="overflow-hidden xl:hidden"
+                          className="shrink-0 overflow-hidden xl:hidden"
                         >
-                          <div className="mt-2.5 rounded-xl border border-accent/30 bg-card p-4 shadow-[0_10px_24px_rgba(22,20,19,0.06)]">
+                          <div className="pt-2.5 pb-1">
+                            <div className="rounded-xl border border-accent/30 bg-card p-4 shadow-[0_10px_24px_rgba(22,20,19,0.06)]">
                             <div className="flex items-start justify-between gap-3">
                               <div className="flex flex-wrap items-center gap-2">
                                 <span className="inline-flex items-center gap-1 rounded-sm bg-accent/10 px-2.5 py-1 font-body text-[11px] font-medium text-accent">
@@ -300,8 +301,9 @@ export function PosterSection({ onJoinClick }: PosterSectionProps) {
                                 }
                                 className="w-full"
                               >
-                                {status.ctaLabel}
-                              </SheenButton>
+                                  {status.ctaLabel}
+                                </SheenButton>
+                              </div>
                             </div>
                           </div>
                         </motion.div>

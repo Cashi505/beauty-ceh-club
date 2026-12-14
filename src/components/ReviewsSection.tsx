@@ -51,6 +51,7 @@ export function ReviewsSection({
   const skipRestoreFocusRef = useRef(false);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
   const [activeReviewModal, setActiveReviewModal] = useState<ReviewItem | null>(
     null,
   );
@@ -60,6 +61,21 @@ export function ReviewsSection({
     if (!el) return;
     setCanScrollPrev(el.scrollLeft > 8);
     setCanScrollNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 8);
+
+    const children = Array.from(el.children) as HTMLElement[];
+    if (children.length > 0) {
+      const baseLeft = children[0].offsetLeft;
+      let closestIdx = 0;
+      let minDiff = Infinity;
+      for (let i = 0; i < children.length; i += 1) {
+        const diff = Math.abs(children[i].offsetLeft - baseLeft - el.scrollLeft);
+        if (diff < minDiff) {
+          minDiff = diff;
+          closestIdx = i;
+        }
+      }
+      setActiveIndex(closestIdx);
+    }
   }, []);
 
   useEffect(() => {
@@ -149,6 +165,21 @@ export function ReviewsSection({
     trackEvent('reviews_carousel_nav', { direction });
   };
 
+  const scrollToIndex = (index: number) => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const children = Array.from(el.children) as HTMLElement[];
+    const target = children[index];
+    if (!target || !children[0]) return;
+    el.scrollTo({
+      left: target.offsetLeft - children[0].offsetLeft,
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    });
+    trackEvent('reviews_carousel_nav', {
+      direction: index > activeIndex ? 'next' : 'prev',
+    });
+  };
+
   const handleOpenReviewModal = (item: ReviewItem) => {
     setActiveReviewModal(item);
     trackEvent('review_video_open', { review_id: item.id });
@@ -199,25 +230,34 @@ export function ReviewsSection({
               </span>
             )}
             {showCarouselControls && (
-              <div className="flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => scrollCarousel('prev')}
-                  disabled={!canScrollPrev}
-                  aria-label="Предыдущие отзывы"
-                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-card text-ink transition-colors hover:border-ink/40 hover:bg-linen disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:h-11 sm:w-11"
-                >
-                  <ArrowLeft className="h-4 w-4" strokeWidth={1.6} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => scrollCarousel('next')}
-                  disabled={!canScrollNext}
-                  aria-label="Следующие отзывы"
-                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-card text-ink transition-colors hover:border-ink/40 hover:bg-linen disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:h-11 sm:w-11"
-                >
-                  <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
-                </button>
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 font-body text-xs font-medium tracking-[0.08em] text-ink-muted uppercase">
+                  <span>Листайте</span>
+                  <span className="tabular-nums text-ink">
+                    {String(activeIndex + 1).padStart(2, '0')} /{' '}
+                    {String(visibleReviews.length).padStart(2, '0')}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => scrollCarousel('prev')}
+                    disabled={!canScrollPrev}
+                    aria-label="Предыдущие отзывы"
+                    className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-ink bg-ink text-card shadow-sm transition-colors hover:border-accent hover:bg-accent disabled:cursor-not-allowed disabled:border-[var(--border)] disabled:bg-linen disabled:text-ink-muted/50 disabled:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:h-11 sm:w-11"
+                  >
+                    <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollCarousel('next')}
+                    disabled={!canScrollNext}
+                    aria-label="Следующие отзывы"
+                    className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-ink bg-ink text-card shadow-sm transition-colors hover:border-accent hover:bg-accent disabled:cursor-not-allowed disabled:border-[var(--border)] disabled:bg-linen disabled:text-ink-muted/50 disabled:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:h-11 sm:w-11"
+                  >
+                    <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -301,18 +341,26 @@ export function ReviewsSection({
             }
 
             if (item.type === 'transformation') {
+              const isLandscape = item.imageAspect === 'landscape';
+
               return (
                 <article
                   key={item.id}
                   className="group flex w-[84vw] max-w-[360px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-card sm:w-[355px]"
                 >
-                  <div className="relative aspect-[4/4.3] w-full overflow-hidden bg-linen">
+                  <div
+                    className={`relative w-full overflow-hidden bg-linen ${
+                      isLandscape ? 'aspect-[5/4]' : 'aspect-[4/4.3]'
+                    }`}
+                  >
                     {item.image && (
                       <ResponsiveImage
                         src={item.image}
                         alt={item.imageAlt ?? item.author}
                         sizes="(max-width: 639px) 84vw, 355px"
-                        className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                        className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] ${
+                          isLandscape ? 'object-center' : 'object-top'
+                        }`}
                       />
                     )}
                     <div
@@ -431,6 +479,31 @@ export function ReviewsSection({
             );
           })}
         </div>
+
+        {showCarouselControls && (
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+            <div className="flex items-center gap-1.5">
+              {visibleReviews.map((item, idx) => {
+                const isCurrent = idx === activeIndex;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => scrollToIndex(idx)}
+                    aria-label={`Перейти к отзыву ${idx + 1}`}
+                    aria-current={isCurrent ? 'true' : undefined}
+                    className={`h-2 cursor-pointer rounded-full transition-all duration-300 ${
+                      isCurrent ? 'w-6 bg-accent' : 'w-2 bg-ink/20 hover:bg-ink/40'
+                    }`}
+                  />
+                );
+              })}
+            </div>
+            <span className="font-body text-[11px] font-medium tracking-[0.08em] text-ink-muted uppercase">
+              Листайте карточки
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Модальное окно отзыва / видеоотзыва */}

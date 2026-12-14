@@ -80,7 +80,7 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
                     />
 
                     <div className="relative z-10">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-col items-start justify-start gap-1.5 sm:min-h-[48px]">
                         <span className="font-body text-[11px] font-medium tracking-[0.14em] text-[#DFC7B2] uppercase">
                           {tariff.badge}
                         </span>
@@ -96,26 +96,23 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
                         )}
                       </div>
 
-                      <h3 className="mt-3.5 font-display text-3xl font-normal tracking-tight text-[#FCFBF9]">
+                      <h3 className="mt-2.5 font-display text-3xl leading-none font-normal tracking-tight text-[#FCFBF9]">
                         {tariff.name}
                       </h3>
 
-                      <div className="mt-3.5 flex flex-wrap items-baseline gap-x-2 gap-y-1 border-b border-white/15 pb-4">
+                      <div className="mt-4 flex flex-col gap-1.5 border-b border-white/15 pb-4 sm:min-h-[82px]">
                         <span className="font-display text-[2.25rem] leading-none font-light whitespace-nowrap text-[#FCFBF9] sm:text-[2.45rem]">
                           {tariff.price}
                         </span>
                         <span className="font-body text-xs text-[#DFC7B2]">
                           {tariff.periodLabel}
+                          {tariff.perMonth
+                            ? ` · ${tariff.perMonth.toLowerCase()}`
+                            : ''}
                         </span>
                       </div>
 
-                      {tariff.perMonth && (
-                        <p className="mt-3 font-body text-xs font-medium tracking-[0.06em] whitespace-nowrap text-[#DFC7B2] uppercase">
-                          {tariff.perMonth}
-                        </p>
-                      )}
-
-                      <p className="mt-2.5 font-body text-xs leading-relaxed text-[#FCFBF9]/82 sm:text-sm">
+                      <p className="mt-4 font-body text-xs leading-relaxed text-[#FCFBF9]/82 sm:min-h-[88px] sm:text-sm">
                         {tariff.description}
                       </p>
 
@@ -156,15 +153,17 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
                   className="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-card p-5 text-ink sm:p-6"
                 >
                   <div>
-                    <span className="font-body text-[11px] font-medium tracking-[0.14em] text-ink-muted uppercase">
-                      {tariff.badge}
-                    </span>
+                    <div className="flex flex-col items-start justify-start gap-1.5 sm:min-h-[48px]">
+                      <span className="font-body text-[11px] font-medium tracking-[0.14em] text-ink-muted uppercase">
+                        {tariff.badge}
+                      </span>
+                    </div>
 
-                    <h3 className="mt-3.5 font-display text-3xl font-normal tracking-tight text-ink">
+                    <h3 className="mt-2.5 font-display text-3xl leading-none font-normal tracking-tight text-ink">
                       {tariff.name}
                     </h3>
 
-                    <div className="mt-3.5 flex flex-wrap items-baseline gap-x-2 gap-y-1 border-b border-[var(--border)] pb-4">
+                    <div className="mt-4 flex flex-col gap-1.5 border-b border-[var(--border)] pb-4 sm:min-h-[82px]">
                       <span className="font-display text-[2.25rem] leading-none font-light whitespace-nowrap text-ink sm:text-[2.45rem]">
                         {tariff.price}
                       </span>
@@ -173,7 +172,7 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
                       </span>
                     </div>
 
-                    <p className="mt-3.5 font-body text-xs leading-relaxed text-ink-muted sm:text-sm">
+                    <p className="mt-4 font-body text-xs leading-relaxed text-ink-muted sm:min-h-[88px] sm:text-sm">
                       {tariff.description}
                     </p>
 

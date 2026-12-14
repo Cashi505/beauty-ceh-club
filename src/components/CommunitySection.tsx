@@ -48,8 +48,8 @@ export function CommunitySection() {
                     className="border-t border-[var(--border)] py-4 sm:py-5"
                   >
                     <div className="flex items-start gap-3.5">
-                      <div className="mt-0.5 flex shrink-0 items-center gap-2 text-[var(--accent)]">
-                        <span className="font-display text-lg leading-none tracking-[0.04em]">
+                      <div className="flex h-[1.5rem] shrink-0 items-center gap-2 text-[var(--accent)] sm:h-[1.875rem]">
+                        <span className="translate-y-[1px] font-display text-lg leading-none tracking-[0.04em]">
                           {pillar.number}
                         </span>
                         <IconComponent size={17} strokeWidth={1.5} aria-hidden="true" />

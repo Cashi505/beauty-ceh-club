@@ -72,16 +72,16 @@ export function Footer({ onJoinClick }: FooterProps) {
         </div>
 
         {/* Навигация и контакты Telegram */}
-        <div className="grid grid-cols-1 gap-8 py-10 sm:grid-cols-2 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-8 py-10 text-center sm:grid-cols-2 sm:text-left lg:grid-cols-12">
           <div className="lg:col-span-4">
             <button
               type="button"
               onClick={() => scrollToTarget('top')}
-              className="cursor-pointer text-left font-display text-2xl tracking-[0.04em] text-[#FCFBF9] transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DFC7B2]"
+              className="cursor-pointer text-center font-display text-2xl tracking-[0.04em] text-[#FCFBF9] transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DFC7B2] sm:text-left"
             >
               BEAUTY ЦЕХ CLUB
             </button>
-            <p className="mt-2.5 max-w-xs font-body text-xs leading-relaxed text-[#FCFBF9]/74">
+            <p className="mx-auto mt-2.5 max-w-xs font-body text-xs leading-relaxed text-[#FCFBF9]/74 sm:mx-0">
               {footer.legalNote}
             </p>
           </div>
@@ -90,7 +90,7 @@ export function Footer({ onJoinClick }: FooterProps) {
             <p className="font-body text-[11px] font-medium tracking-[0.18em] text-[#DFC7B2] uppercase">
               Разделы
             </p>
-            <ul className="mt-3.5 grid grid-cols-2 gap-x-6 gap-y-2.5">
+            <ul className="mt-3.5 flex flex-wrap justify-center gap-x-5 gap-y-2.5 sm:grid sm:grid-cols-2 sm:gap-x-6">
               {FOOTER_NAV_LINKS.map((item) => (
                 <li key={item.target}>
                   <button
@@ -109,7 +109,7 @@ export function Footer({ onJoinClick }: FooterProps) {
             <p className="font-body text-[11px] font-medium tracking-[0.18em] text-[#DFC7B2] uppercase">
               Telegram клуба
             </p>
-            <ul className="mt-3.5 space-y-2.5">
+            <ul className="mt-3.5 flex flex-col items-center space-y-2.5 sm:items-start">
               <li>
                 <a
                   href={telegram.channelUrl}
@@ -167,7 +167,7 @@ export function Footer({ onJoinClick }: FooterProps) {
             </p>
           </div>
 
-          <div className="mt-5 flex flex-col items-start justify-between gap-2.5 font-body text-xs text-[#FCFBF9]/72 sm:flex-row sm:items-center">
+          <div className="mt-5 flex flex-col items-center justify-between gap-2.5 text-center font-body text-xs text-[#FCFBF9]/72 sm:flex-row sm:items-center sm:text-left">
             <p>© 2026 BEAUTY ЦЕХ CLUB</p>
             <p>Закрытый клуб визажистов и мастеров по причёскам</p>
           </div>

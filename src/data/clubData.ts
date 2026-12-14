@@ -153,6 +153,8 @@ export interface ReviewItem {
   videoDuration?: string;
   /** Ссылка на видеоотзыв (.mp4), когда Анна пришлёт реальные кружочки/ролики */
   videoUrl?: string;
+  /** Пропорция кадра: landscape (5:4) для широких коллажей До/После или portrait (по умолчанию) */
+  imageAspect?: 'landscape' | 'portrait';
   /** Пометка для редактора: true означает демонстрационный макет до загрузки реального скрина/видео */
   isPlaceholder?: boolean;
 }
@@ -705,18 +707,6 @@ export const clubData: ClubData = {
     demoNotice: 'Демонстрационные карточки · живые отзывы загружаются',
   },
   reviews: [
-    // Placeholder: замените на скрин из Telegram-чата клуба
-    {
-      id: 'rev-1',
-      type: 'text',
-      author: 'Алина К.',
-      role: 'Визажист, 3 года в профессии',
-      city: 'Москва',
-      quote:
-        'После эфира по кремовой коррекции и свету на телефон клиентки стали сами спрашивать, кто меня фотографировал. Подняла чек с 4\u00A0500 до 6\u00A0500 рублей за декабрь.',
-      resultNote: 'Рост чека +44% за месяц',
-      isPlaceholder: true,
-    },
     // Placeholder: замените на реальное фото результата ученицы
     {
       id: 'rev-2',
@@ -729,6 +719,19 @@ export const clubData: ClubData = {
       resultNote: 'Свадебный образ за 85 минут',
       image: '/images/before-after-full.jpg',
       imageAlt: 'Результат участницы клуба: чистый макияж и укладка',
+      imageAspect: 'landscape',
+      isPlaceholder: true,
+    },
+    // Placeholder: замените на скрин из Telegram-чата клуба
+    {
+      id: 'rev-1',
+      type: 'text',
+      author: 'Алина К.',
+      role: 'Визажист, 3 года в профессии',
+      city: 'Москва',
+      quote:
+        'После эфира по кремовой коррекции и свету на телефон клиентки стали сами спрашивать, кто меня фотографировал. Подняла чек с 4\u00A0500 до 6\u00A0500 рублей за декабрь.',
+      resultNote: 'Рост чека +44% за месяц',
       isPlaceholder: true,
     },
     // Placeholder: добавьте videoUrl для реального видеоотзыва ученицы

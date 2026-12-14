@@ -36,6 +36,7 @@ export function LibrarySection({
   const skipRestoreFocusRef = useRef(false);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(true);
+  const [activeIndex, setActiveIndex] = useState(0);
   const [selectedLesson, setSelectedLesson] = useState<ClubLesson | null>(null);
 
   const [activeTechniqueId, setActiveTechniqueId] = useState<string>(
@@ -52,6 +53,21 @@ export function LibrarySection({
     if (!el) return;
     setCanScrollPrev(el.scrollLeft > 8);
     setCanScrollNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 8);
+
+    const children = Array.from(el.children) as HTMLElement[];
+    if (children.length > 0) {
+      const baseLeft = children[0].offsetLeft;
+      let closestIdx = 0;
+      let minDiff = Infinity;
+      for (let i = 0; i < children.length; i += 1) {
+        const diff = Math.abs(children[i].offsetLeft - baseLeft - el.scrollLeft);
+        if (diff < minDiff) {
+          minDiff = diff;
+          closestIdx = i;
+        }
+      }
+      setActiveIndex(closestIdx);
+    }
   };
 
   useEffect(() => {
@@ -135,6 +151,18 @@ export function LibrarySection({
     });
   };
 
+  const scrollToIndex = (index: number) => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const children = Array.from(el.children) as HTMLElement[];
+    const target = children[index];
+    if (!target || !children[0]) return;
+    el.scrollTo({
+      left: target.offsetLeft - children[0].offsetLeft,
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    });
+  };
+
   const handleOpenLesson = (lesson: ClubLesson) => {
     setSelectedLesson(lesson);
     trackEvent('library_lesson_preview', { lesson_id: lesson.id });
@@ -178,25 +206,34 @@ export function LibrarySection({
             </p>
           </div>
 
-          <div className="flex items-center justify-center gap-2.5 md:justify-end">
-            <button
-              type="button"
-              onClick={() => scrollShelf('prev')}
-              disabled={!canScrollPrev}
-              aria-label="Предыдущий урок"
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--ink)]/20 bg-card text-[var(--ink)] transition-colors duration-200 hover:border-[var(--ink)] hover:bg-[var(--ink)]/[0.04] disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:h-11 sm:w-11"
-            >
-              <ArrowLeft className="h-4 w-4" strokeWidth={1.6} />
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollShelf('next')}
-              disabled={!canScrollNext}
-              aria-label="Следующий урок"
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--ink)]/20 bg-card text-[var(--ink)] transition-colors duration-200 hover:border-[var(--ink)] hover:bg-[var(--ink)]/[0.04] disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:h-11 sm:w-11"
-            >
-              <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
-            </button>
+          <div className="flex items-center justify-center gap-3 md:justify-end">
+            <div className="flex items-center gap-2 font-body text-xs font-medium tracking-[0.08em] text-ink-muted uppercase">
+              <span>Листайте</span>
+              <span className="tabular-nums text-ink">
+                {String(activeIndex + 1).padStart(2, '0')} /{' '}
+                {String(lessons.length).padStart(2, '0')}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => scrollShelf('prev')}
+                disabled={!canScrollPrev}
+                aria-label="Предыдущий урок"
+                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-ink bg-ink text-card shadow-sm transition-colors duration-200 hover:border-accent hover:bg-accent disabled:cursor-not-allowed disabled:border-[var(--border)] disabled:bg-linen disabled:text-ink-muted/50 disabled:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:h-11 sm:w-11"
+              >
+                <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollShelf('next')}
+                disabled={!canScrollNext}
+                aria-label="Следующий урок"
+                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-ink bg-ink text-card shadow-sm transition-colors duration-200 hover:border-accent hover:bg-accent disabled:cursor-not-allowed disabled:border-[var(--border)] disabled:bg-linen disabled:text-ink-muted/50 disabled:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:h-11 sm:w-11"
+              >
+                <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+              </button>
+            </div>
           </div>
         </div>
 
@@ -274,12 +311,37 @@ export function LibrarySection({
           })}
         </div>
 
+        {(canScrollPrev || canScrollNext) && (
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+            <div className="flex items-center gap-1.5">
+              {lessons.map((lesson, idx) => {
+                const isCurrent = idx === activeIndex;
+                return (
+                  <button
+                    key={lesson.id}
+                    type="button"
+                    onClick={() => scrollToIndex(idx)}
+                    aria-label={`Перейти к уроку ${idx + 1}`}
+                    aria-current={isCurrent ? 'true' : undefined}
+                    className={`h-2 cursor-pointer rounded-full transition-all duration-300 ${
+                      isCurrent ? 'w-6 bg-accent' : 'w-2 bg-ink/20 hover:bg-ink/40'
+                    }`}
+                  />
+                );
+              })}
+            </div>
+            <span className="font-body text-[11px] font-medium tracking-[0.08em] text-ink-muted uppercase">
+              Листайте карточки
+            </span>
+          </div>
+        )}
+
         {/* Разделитель */}
         <div className="my-10 border-t border-[var(--border)] sm:my-16" />
 
         {/* Интерактивный разворот До / После */}
-        <div className="grid grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-12">
-          <div className="text-center lg:col-span-5 lg:text-left">
+        <div className="mx-auto grid max-w-[1080px] grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-10 xl:gap-12">
+          <div className="text-center lg:col-span-6 lg:text-left">
             <p className="font-body text-[11px] font-medium tracking-[0.2em] text-accent uppercase">
               05 // {beforeAfter.eyebrow}
             </p>
@@ -333,14 +395,14 @@ export function LibrarySection({
             )}
           </div>
 
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-6">
             <BeforeAfterSlider
               activeTechniqueId={activeTechniqueId}
               onTechniqueSelect={handleTechniqueChipClick}
               position={sliderPosition}
               onPositionChange={setSliderPosition}
               showTechniqueChips={false}
-              className="mx-auto max-w-[540px] lg:ml-auto lg:mr-0"
+              className="mx-auto max-w-[500px] lg:mx-0 lg:ml-auto"
             />
 
             {/* Мобильная версия: 3 одинаковые по размеру кнопки под фотографией */}
