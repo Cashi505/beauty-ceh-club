@@ -102,7 +102,7 @@ export function HeroSection({ onJoinClick }: HeroSectionProps) {
             x: prefersReducedMotion ? 0 : watermarkX,
             y: prefersReducedMotion ? 0 : watermarkY,
           }}
-          className="mx-auto max-w-[1440px] text-center font-display text-[11vw] leading-[0.9] font-light tracking-[0.04em] whitespace-nowrap text-ink/[0.085] uppercase sm:text-[8.5vw] lg:text-[6.8vw]"
+          className="mx-auto max-w-[1440px] text-center font-display text-[11vw] leading-[0.9] font-light tracking-[0.04em] whitespace-nowrap text-ink/[0.085] uppercase sm:text-[8.5vw] sm:tracking-[0.14em] lg:text-[6.8vw] lg:tracking-[0.26em]"
         >
           {clubData.brand.watermark}
         </motion.div>

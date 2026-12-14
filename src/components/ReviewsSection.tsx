@@ -231,7 +231,7 @@ export function ReviewsSection({
                           </p>
                         </div>
                       </div>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-milk px-2.5 py-1 font-body text-[10px] tracking-[0.14em] text-ink-muted uppercase">
+                      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-[var(--border)] bg-milk px-2.5 py-1 font-body text-[10px] tracking-[0.14em] whitespace-nowrap text-ink-muted uppercase">
                         <MessageSquareText
                           className="h-3 w-3 text-accent"
                           strokeWidth={1.6}
