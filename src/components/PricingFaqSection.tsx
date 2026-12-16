@@ -10,7 +10,7 @@ export interface PricingFaqSectionProps {
   onJoinClick: (tariffId: string) => void;
 }
 
-const ACCORDION_EASE = [0.22, 1, 0.36, 1] as const;
+const ACCORDION_EASE = [0.16, 1, 0.3, 1] as const;
 
 export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
   const { tariffsSection, tariffs, faqSection, faq, telegram } = clubData;
@@ -41,13 +41,7 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-8 xl:gap-10">
           {/* Левая колонка: условия участия */}
           <div className="text-center lg:col-span-3 lg:text-left">
-            <MaskReveal distance={14} duration={0.6}>
-              <p className="mb-2.5 font-body text-[11px] font-medium tracking-[0.2em] text-accent uppercase">
-                09 // {tariffsSection.eyebrow}
-              </p>
-            </MaskReveal>
-
-            <MaskReveal delay={0.06} distance={22} duration={0.75}>
+            <MaskReveal distance={20} duration={0.68}>
               <h2 className="font-display text-[clamp(2rem,3.4vw,3.15rem)] leading-[0.96] font-light tracking-[-0.015em] text-ink uppercase">
                 {tariffsSection.title}
               </h2>
@@ -72,11 +66,11 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
                 return (
                   <article
                     key={tariff.id}
-                    className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#7D1935]/45 bg-[#161413] p-5 text-[#FCFBF9] sm:p-6"
+                    className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#7D1935]/45 bg-[#161413] p-5 text-[#FCFBF9] shadow-[var(--shadow-editorial-lg)] sm:p-6"
                   >
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute -top-20 -right-16 h-48 w-48 rounded-full bg-[#7D1935]/28 blur-3xl"
+                      className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#DFC7B2]/60 to-transparent"
                     />
 
                     <div className="relative z-10">
@@ -101,10 +95,10 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
                       </h3>
 
                       <div className="mt-4 flex flex-col gap-1.5 border-b border-white/15 pb-4 sm:min-h-[82px]">
-                        <span className="font-display text-[2.25rem] leading-none font-light whitespace-nowrap text-[#FCFBF9] sm:text-[2.45rem]">
+                        <span className="font-display text-[2.25rem] leading-none font-light tabular-nums whitespace-nowrap text-[#FCFBF9] sm:text-[2.45rem]">
                           {tariff.price}
                         </span>
-                        <span className="font-body text-xs text-[#DFC7B2]">
+                        <span className="font-body text-xs tabular-nums text-[#DFC7B2]">
                           {tariff.periodLabel}
                           {tariff.perMonth
                             ? ` · ${tariff.perMonth.toLowerCase()}`
@@ -164,7 +158,7 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
                     </h3>
 
                     <div className="mt-4 flex flex-col gap-1.5 border-b border-[var(--border)] pb-4 sm:min-h-[82px]">
-                      <span className="font-display text-[2.25rem] leading-none font-light whitespace-nowrap text-ink sm:text-[2.45rem]">
+                      <span className="font-display text-[2.25rem] leading-none font-light tabular-nums whitespace-nowrap text-ink sm:text-[2.45rem]">
                         {tariff.price}
                       </span>
                       <span className="font-body text-xs text-ink-muted">
@@ -210,10 +204,7 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
           {/* Правая колонка: FAQ */}
           <div className="lg:col-span-4">
             <div className="mb-4 text-center lg:text-left">
-              <p className="font-body text-[11px] font-medium tracking-[0.18em] text-ink-muted uppercase">
-                {faqSection.eyebrow}
-              </p>
-              <h3 className="mt-1.5 font-display text-2xl leading-tight font-normal text-ink sm:text-3xl">
+              <h3 className="font-display text-2xl leading-tight font-normal text-ink sm:text-3xl">
                 {faqSection.title}
               </h3>
             </div>
@@ -232,7 +223,7 @@ export function PricingFaqSection({ onJoinClick }: PricingFaqSectionProps) {
                       aria-expanded={isOpen}
                       aria-controls={panelId}
                       onClick={() => handleToggleFaq(item.id)}
-                      className="flex w-full cursor-pointer items-center justify-between gap-3 py-3.5 text-left transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                      className="flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-3 py-3.5 text-left transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                     >
                       <span className="font-body text-sm font-medium leading-snug text-ink sm:text-[15px]">
                         {item.question}
